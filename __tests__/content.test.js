@@ -110,7 +110,7 @@ const vercel = fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'
 describe('ESF landing page', () => {
   test('served at /elegancia-sem-frescura', () => {
     expect(vercel).toContain('"/elegancia-sem-frescura"');
-    expect(html).toContain('href="/elegancia-sem-frescura"');
+    expect(html).not.toContain('href="/elegancia-sem-frescura"');
   });
   test('presented as a Mayara Toledo programme with checkout', () => {
     expect(esf).toContain('Um programa Mayara Toledo');
