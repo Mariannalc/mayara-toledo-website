@@ -225,7 +225,7 @@ main:has(> .hero) { padding-top: 0; }
 .about-timeline p:last-child { margin-block-end: 0; }
 
 @media (min-width: 80em) {
-  .looks-intro h1 { max-width: none; font-size: clamp(4rem, 5vw, 4.5rem); }
+  .looks-intro h1 { max-width: none; font-size: clamp(3.875rem, 4.5vw, 4.0625rem); }
 }
 .results-heading h1 { color: var(--wine); }
 .benefits-list { margin: 0; padding-inline-start: 1.25rem; }
