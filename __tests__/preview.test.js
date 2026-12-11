@@ -269,3 +269,43 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   });
 
 });
+
+(hasPrivateInputs ? describe : describe.skip)('Theo 227 protected editorial preview', () => {
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'mayara-227-'));
+  const read = file => fs.readFileSync(path.join(output, 'public', file), 'utf8');
+  beforeAll(() => buildPreview(output));
+  afterAll(() => fs.rmSync(output, { recursive: true, force: true }));
+
+  test('AC-424-1: PT summary places the existing portrait after its anchored CTA', () => {
+    expect(read('index.html')).toMatch(/<section class="[^"]*esf-summary[^"]*"[^>]*>[\s\S]*?href="#elegancia-sem-frescura"[\s\S]*?<img src="\/mayara-en-34.jpg"[^>]*>[\s\S]*?<\/section>\s*<section id="elegancia-sem-frescura"/);
+    for (const file of ['index.html', 'en.html']) {
+      expect(read(file)).toMatch(/class="service-portrait"><img src="\/mayara-en-34.jpg"/);
+    }
+    for (const file of ['redescubra-seu-guarda-roupa.html', 'en-rediscover-your-wardrobe.html']) {
+      expect(read(file)).toMatch(/class="offer-portrait" data-reveal"><img src="\/mayara-en-34.jpg"/);
+    }
+  });
+
+  test('AC-424-2: the last disclosure and investment share the right panel', () => {
+    const offer = read('index.html').match(/<section id="elegancia-sem-frescura"[^>]*>([\s\S]*?)<\/section>/)[1];
+    expect(offer).toMatch(/class="esf-detail-panel"><div class="disclosures">[\s\S]*<details><summary>Para quem é o Elegância sem Frescura\?<\/summary>[\s\S]*?<\/details><\/div><div class="esf-investment">[\s\S]*?R\$ 697,00[\s\S]*?data-open="waitlist"/);
+  });
+
+  test('AC-424-3: the PT results grid centers both groups and retains the full list and trio', () => {
+    expect(read('preview.css')).toMatch(/\.results-heading:has\(\.benefits-list\)\s*\{[^}]*align-items:\s*center/);
+    const results = read('depoimentos.html').match(/id="resultados">([\s\S]*?)<\/section>/)[1];
+    const [heading, quotes] = results.split('<div class="quotes">');
+    expect(heading.match(/<li>/g)).toHaveLength(7);
+    expect(quotes.match(/<figure\b/g)).toHaveLength(3);
+  });
+
+  test('AC-426: only the EN Home closing has a portrait following its existing actions', () => {
+    expect(read('en.html')).toMatch(/id="contact">[\s\S]*?Your next step starts with you\.[\s\S]*?href="\/en\/contact"[^>]*>Contact<\/a>[\s\S]*?<img src="\/mayara-en-34.jpg"/);
+    for (const file of ['en-contact.html', 'en-testimonials.html']) {
+      expect(read(file)).toContain('Your next step starts with you.');
+      expect(read(file)).not.toContain('/mayara-en-34.jpg');
+    }
+  });
+
+
+});

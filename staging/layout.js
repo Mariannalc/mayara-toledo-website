@@ -142,6 +142,8 @@ ${font}
     return entries.join('');
   };
   const closing = level => `<h${level}${level === 2 ? ' data-reveal' : ''}>${escape(closeTitle)}</h${level}><div class="actions" data-reveal>${link(home + '#services', explore, 'cta')}${enquiry(contact)}</div>`;
+  const homeClosing = closing(2) + link(urls[8], labels[4], 'secondary');
+  const highlightPortrait = `<div class="offer-portrait" data-reveal>${image('mayara-en-34.jpg', altPortrait)}</div>`;
   const faq = range(mark.faq[0] + 1, mark.faq[1]);
   const faqTitle = sourceLine(mark.faq[0]);
   const faqAnswers = en ? {} : {
@@ -198,7 +200,7 @@ ${font}
     const disclosures = `<div class="disclosures">${accordions(copy)}</div>`;
     const investment = `<p class="price" data-reveal>${escape(price)}</p>${ebookNotice}${cta}`;
     const html = slot === 'esf'
-      ? `<div class="esf-editorial"><div data-reveal>${heading}</div>${disclosures}</div><div class="esf-investment">${investment}</div>`
+      ? `<div class="esf-editorial"><div data-reveal>${heading}</div><div class="esf-detail-panel">${disclosures}<div class="esf-investment">${investment}</div></div></div>`
       : heading + disclosures + investment;
     return { name, description: intro[0], html };
   }
@@ -218,10 +220,11 @@ ${font}
     <section id="services" class="tinted services-hub"><span id="servicos"></span><h2 data-reveal>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
     ${en ? '' : (() => {
       const [name, descriptor, cta] = lines(133);
-      return `<section class="tinted esf-summary" data-reveal><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</section>
+      return `<section class="tinted esf-summary home-highlight"><div data-reveal><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</div>${highlightPortrait}</section>
         <section id="elegancia-sem-frescura" class="esf-offer" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
     })()}
-    <section class="closing" id="${en ? 'contact' : 'agendamento'}">${closing(2)}${link(urls[8], labels[4], 'secondary')}</section>`;
+    <section class="closing${en ? ' home-highlight' : ''}" id="${en ? 'contact' : 'agendamento'}">${en
+      ? `<div>${homeClosing}</div>${highlightPortrait}` : homeClosing}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;

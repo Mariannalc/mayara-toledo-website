@@ -235,7 +235,7 @@ main:has(> .hero) { padding-top: 0; }
 @media (min-width: 52em) {
   .results-heading:has(.benefits-list) {
     display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    align-items: start; gap: clamp(1.5rem, 5vw, 4rem);
+    align-items: center; gap: clamp(1.5rem, 5vw, 4rem);
   }
 }
 
@@ -297,19 +297,25 @@ main:has(> .hero) { padding-top: 0; }
 }
 .offer { border-block-end: 1px solid var(--gold); }
 .offer.split { grid-template-columns: minmax(0, 1fr) minmax(0, min(39%, 460px)); }
+.home-highlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(36%, 390px));
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+}
 .esf-summary { border-block-start: 1px solid var(--gold); }
 .esf-offer { border-block: 1px solid var(--gold); padding-block: 0; }
 .esf-editorial { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .esf-editorial > div { padding: clamp(1.5rem, 4vw, 4rem); }
 .esf-editorial > div:first-child, .esf-investment { background: var(--wine); color: var(--cream); }
 .esf-editorial .eyebrow { color: #e6c98d; }
-.esf-editorial .disclosures { background: var(--sand); }
+.esf-detail-panel { background: var(--sand); }
 .esf-investment {
-  padding: clamp(1.5rem, 4vw, 4rem);
-  margin-block-end: clamp(2rem, 7vw, 6rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  margin-block-start: clamp(1rem, 2vw, 2rem);
   border-block-start: 1px solid var(--gold);
 }
-.esf-investment .price { margin-block-start: 0; color: var(--cream); font: 500 clamp(2rem, 4vw, 4rem)/1.05 var(--serif); }
+.esf-investment .price { margin-block-start: 0; color: var(--cream); font: 500 clamp(1.65rem, 2.5vw, 2.5rem)/1.12 var(--serif); }
 .esf-investment .cta { border-color: var(--gold); }
 .esf-investment :focus-visible { outline-color: var(--gold); }
 [data-palette=en] .palette-ribbon { display: flex; height: 130px; background: none; }
@@ -400,7 +406,7 @@ main:has(> .hero) { padding-top: 0; }
   .about-intro, .offer.split { grid-template-columns: minmax(0, 1fr); }
   .about-portrait { width: min(100%, 420px); }
   .about-portrait img { max-height: 48vh; }
-  .service-list a:has(.service-portrait), .esf-editorial { grid-template-columns: minmax(0, 1fr); }
+  .service-list a:has(.service-portrait), .esf-editorial, .home-highlight { grid-template-columns: minmax(0, 1fr); }
   .service-portrait img, .offer-portrait img { max-height: 46vh; }
 }
 @media (prefers-reduced-motion: no-preference) {
