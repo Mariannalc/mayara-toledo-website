@@ -262,7 +262,7 @@ ${font}
     <div class="results-heading"><div data-reveal><p class="eyebrow">${testimonialLabel}</p><h1>${testimonialHeading}</h1></div>${benefits}</div>
     <div class="quotes">${testimonials}</div>${testimonialNote}</section>
     <section class="closing">${closing(2)}</section>`));
-  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel"><div class="contact-inner" data-reveal>${closing(1)}</div></section>`));
+  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel home-highlight"><div class="contact-inner" data-reveal>${closing(1)}</div>${highlightPortrait}</section>`));
   mark.legal.forEach(([start, end], index) => {
     const [title, ...body] = range(start, end);
     const digital = index === 1 ? `<h2>${escape(sourceLine(mark.digital))}</h2>${paragraphs([sourceLine(mark.digital + 1)])}` : '';

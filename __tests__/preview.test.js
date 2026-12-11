@@ -287,6 +287,18 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(home.match(/\/mayara-en-34\.jpg/g)).toHaveLength(1);
   });
 
+  test.each([
+    ['AC-438', 'contato.html', '/#services', 'Mayara Toledo, consultora de imagem'],
+    ['AC-444', 'en-contact.html', '/en#services', 'Mayara Toledo, personal stylist'],
+  ])('%s: dedicated Contact places the localized portrait after both actions', (id, file, services, alt) => {
+    const contact = read(file);
+    const panel = contact.match(/<section class="intro contact-panel home-highlight">([\s\S]*?)<\/section>/);
+    expect(panel).not.toBeNull();
+    expect(panel[1]).toContain('href="' + services + '"');
+    expect(panel[1]).toMatch(/<h1>[^]*?<div class="actions" data-reveal>[^]*?data-action="contact_click"[^]*?<\/button><\/div><\/div><div class="offer-portrait" data-reveal><img[^>]+><\/div>$/);
+    expect(panel[1]).toContain('<img src="/mayara-en-34.jpg" alt="' + alt + '"');
+  });
+
   test('AC-424-1: PT summary places the existing portrait after its anchored CTA', () => {
     expect(read('index.html')).toMatch(/<section class="[^"]*esf-summary[^"]*"[^>]*>[\s\S]*?href="#elegancia-sem-frescura"[\s\S]*?<img src="\/mayara-en-34.jpg"[^>]*>[\s\S]*?<\/section>\s*<section id="elegancia-sem-frescura"/);
     expect(read('index.html')).toMatch(/class="service-portrait"><img src="\/mayara-en-34.jpg"/);
@@ -308,12 +320,10 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(quotes.match(/<figure\b/g)).toHaveLength(3);
   });
 
-  test('AC-426: only the EN Home closing has a portrait following its existing actions', () => {
+  test('AC-426: EN Home closing retains its portrait and testimonials remain textual', () => {
     expect(read('en.html')).toMatch(/id="contact">[\s\S]*?Your next step starts with you\.[\s\S]*?data-action="contact_click"[\s\S]*?<img src="\/mayara-en-34.jpg"/);
-    for (const file of ['en-contact.html', 'en-testimonials.html']) {
-      expect(read(file)).toContain('Your next step starts with you.');
-      expect(read(file)).not.toContain('/mayara-en-34.jpg');
-    }
+    expect(read('en-testimonials.html')).toContain('Your next step starts with you.');
+    expect(read('en-testimonials.html')).not.toContain('/mayara-en-34.jpg');
   });
 
   test('AC-431: only EN Home uses a stable viewport minimum and keeps both Contact navigation links', () => {
