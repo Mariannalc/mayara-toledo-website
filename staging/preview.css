@@ -11,7 +11,7 @@
   --hero-position: 50% 35%;
   --serif: 'Cormorant Garamond', Georgia, serif;
 }
-{ --cream: #faf6f0; --sand: #f1e9dd; --rose: #e7dccc; --hero-position: 50% 0%; }
+[data-palette=en] { --cream: #faf6f0; --sand: #f1e9dd; --rose: #e7dccc; --hero-position: 50% 0%; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; color: var(--ink); background: var(--cream); font: 400 1rem/1.6 Jost, sans-serif; }
@@ -140,7 +140,7 @@ main:has(> .hero) { padding-top: 0; }
 .simulation-status { overflow-wrap: anywhere; }
 
 @media (max-width: 900px) {
-  { --header-height: 4.75rem; }
+  :root { --header-height: 4.75rem; }
   .menu-toggle { display: inline-flex; }
   nav {
     display: none; position: absolute; inset: 100% 0 auto;
