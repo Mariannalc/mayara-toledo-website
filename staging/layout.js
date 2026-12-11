@@ -1,34 +1,197 @@
-function services() {
-  const entries = Array.from({ length: 6 }, (_, index) => {
-    const name = index === 0 ? 'Elegância sem Frescura' : 'Nome do serviço a validar';
-    return `<details>
-      <summary>${name}</summary>
-      <div>
-        <h3>Título do serviço a validar</h3>
-        <p>Descrição do serviço a validar.</p>
-        <p>Detalhes do serviço a validar.</p>
-        <p>Valor a validar</p>
-        <button type="button" disabled>Link do serviço a validar</button>
-      </div>
-    </details>`;
+const fs = require('node:fs');
+const path = require('node:path');
+
+const escape = value => value.replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[char]));
+const paragraphs = lines => lines.map(line => `<p>${escape(line)}</p>`).join('');
+const link = (href, label, className = '') => `<a class="${className}" href="${href}">${escape(label)}</a>`;
+const button = label => `<button class="cta" type="submit">${escape(label)}</button>`;
+const disclosure = (title, content) => `<details><summary>${escape(title)}</summary><div>${content}</div></details>`;
+const section = (title, content, id) => `<section${id ? ` id="${id}"` : ''}><h2>${escape(title)}</h2>${content}</section>`;
+const image = (file, alt, hero = false) => `<img src="/${encodeURIComponent(file)}" alt="${escape(alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
+const splitCta = line => line.replace(/^CTA: /, '').split(' | ').map(item => item.replace(/^(Secondary|Secundário): /, ''));
+const action = (event, label) => `<button class="cta" type="button" data-action="${event}">${escape(label)}</button>`;
+
+const addresses = {
+  pt: ['/', '/sobre-mim', '/looks-com-intencao', '/redescubra-seu-guarda-roupa', '/capsula-com-intencao', '/ocasiao-com-intencao', '/identidade-com-intencao', '/depoimentos', '/contato', '/privacidade', '/termos', '/cancelamento-e-reembolso', '/cookies'],
+  en: ['/en', '/en/about', '/en/looks-with-intention', '/en/rediscover-your-wardrobe', '/en/wardrobe-capsule-with-intention', '/en/special-occasion-styling', '/en/identity-with-intention', '/en/testimonials', '/en/contact', '/en/privacy', '/en/terms', '/en/cancellation-and-refunds', '/en/cookies'],
+};
+const markers = {
+  pt: { hero: 15, about: 22, services: [33, 46, 61, 80, 95], esf: 112, close: 135, faq: [136, 152], seo: 183, legal: [[195, 205], [206, 216], [217, 223], [227, 228]], cookies: 230, checkout: 238, digital: 225, waitlist: 241 },
+  en: { hero: 14, about: 21, services: [32, 45, 60, 79, 94], close: 113, faq: [114, 128], seo: 153, legal: [[163, 173], [174, 184], [185, 191], [195, 196]], cookies: 198, checkout: 206, digital: 193 },
+};
+
+function renderLocale(locale, source, root) {
+  const en = locale === 'en';
+  const mark = markers[locale];
+  const urls = addresses[locale];
+  const other = addresses[en ? 'pt' : 'en'];
+  const lang = en ? 'en-GB' : 'pt-BR';
+  const altLang = en ? 'pt-BR' : 'en-GB';
+  const home = urls[0];
+  const labels = en
+    ? ['Home', 'About', 'Services', 'Testimonials', 'Contact', 'PT', 'Manage cookies']
+    : ['Início', 'Sobre mim', 'Serviços', 'Depoimentos', 'Contato', 'EN', 'Gerenciar cookies'];
+  const sourceLine = line => {
+    if (typeof source[line - 1] !== 'string') throw new Error(`Missing Word paragraph ${locale}:${line}`);
+    return source[line - 1];
+  };
+  const lines = line => sourceLine(line).split('\n');
+  const range = (start, end) => source.slice(start - 1, end).filter(Boolean);
+  const [kicker, headline, ...heroContent] = lines(mark.hero);
+  const heroCtas = splitCta(heroContent.pop());
+  const [closeTitle, closeActions, signature] = lines(mark.close);
+  const [intro, bioCta] = lines(mark.hero + 6);
+  const [explore, contact] = splitCta(closeActions);
+  const altPortrait = 'Mayara Toledo, personal stylist';
+  const portrait = en ? 'mayara-en-17.jpg' : 'Mayara Toledo-35-opt.jpg';
+  const legalNames = mark.legal.map(([start]) => sourceLine(start));
+  const serviceNames = mark.services.map(sourceLine);
+  const menu = [link(home, labels[0]), link(urls[1], labels[1]), link(home + '#services', labels[2]), link(urls[7], labels[3]), link(urls[8], labels[4])].join('');
+  const cookieCopy = lines(mark.cookies)[0];
+  const cookieLabels = en ? ['Accept optional', 'Reject optional', 'Customise'] : ['Aceitar opcionais', 'Rejeitar opcionais', 'Personalizar'];
+  const currency = en ? 'Select currency' : 'Escolha a moeda';
+  const proceed = en ? 'Continue to booking' : 'Continuar';
+
+  const nav = index => `<header class="top"><a class="brand" href="${home}">Mayara Toledo</a>
+    <div class="navigation"><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="navigation">${labels[2]} <span aria-hidden="true">☰</span></button>
+    <nav id="navigation" aria-label="${en ? 'Main navigation' : 'Navegação principal'}">${menu}</nav>
+    <a class="language" href="${other[index]}" lang="${altLang}" hreflang="${altLang}">${labels[5]}</a></div></header>`;
+  const footer = `<footer><p class="signature">${escape(signature)}</p><p>Chesterfield, UK · ${en ? 'Online consultations' : 'Atendimento online internacional'}</p>
+    <div class="footer-links"><a href="https://www.instagram.com/bymayaratoledo/">Instagram</a>${action('contact_click', 'WhatsApp')}
+    ${legalNames.map((name, index) => link(urls[index + 9], name)).join('')}
+    <button type="button" id="manage-cookies">${labels[6]}</button></div></footer>`;
+  const consent = `<aside id="consent" aria-labelledby="consent-heading" hidden><h2 id="consent-heading">${labels[6]}</h2>
+    ${paragraphs([cookieCopy])}${link(urls[12], legalNames[3])}
+    <div class="actions">${cookieLabels.map((label, i) => `<button type="button" data-consent="${['granted', 'denied', 'customise'][i]}">${label}</button>`).join('')}</div>
+    <form id="consent-options" hidden><label><input type="checkbox" name="analytics"> Analytics</label> ${button(en ? 'Save choices' : 'Salvar escolhas')}</form></aside>`;
+  const status = '<div class="simulation-status" role="status"></div>';
+  const font = fs.readFileSync(path.join(root, en ? 'en.html' : 'index.html'), 'utf8').match(/<link href="https:\/\/fonts\.googleapis\.com[^\n]+/)[0];
+  const palette = en ? 'en' : 'pt';
+  const slug = route => route === '/' ? 'index' : route.slice(1).replaceAll('/', '-');
+  const page = (index, title, description, body, service = '') => {
+    const route = urls[index];
+    return { route, file: slug(route) + '.html', html: `<!doctype html>
+<html lang="${lang}" data-palette="${palette}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>${escape(title)}</title><meta name="description" content="${escape(description)}">
+<link rel="alternate" hreflang="${lang}" href="${route}"><link rel="alternate" hreflang="${altLang}" href="${other[index]}">
+<link rel="icon" href="/favicon.svg">
+${font}
+<link rel="stylesheet" href="/preview.css"><script src="/preview.js" defer></script>
+</head><body>${nav(index)}<main${service ? ` data-service="${service}"` : ''}>${body}</main>${footer}${consent}${status}</body></html>` };
+  };
+  const seo = line => sourceLine(line).split(/\n/i).map(text => text.replace(/^(title|meta): /i, ''));
+  const serviceCards = lines(mark.hero + 4).map((entry, index) => {
+    const [need, name] = entry.split(' → ');
+    return `<li><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}"><span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></a></li>`;
+  }).join('');
+  const accordions = blocks => {
+    const entries = [];
+    for (let index = 0; index < blocks.length; index += 2) {
+      entries.push(disclosure(blocks[index].replace(/^\+ /, ''), paragraphs([blocks[index + 1]])));
+    }
+    return entries.join('');
+  };
+  const closing = level => `<h${level}>${escape(closeTitle)}</h${level}><div class="actions">${link(home + '#services', explore, 'cta')}${action('contact_click', contact)}</div>`;
+  const testimonials = en ? '' : Array.from(fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+    .matchAll(/<p class="depo-quote">([^<]+)<\/p>\s*<span class="depo-author">([^<]+)<\/span>/g),
+  ([, quote, cite]) => `<figure><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`).join('');
+  const faq = range(mark.faq[0] + 1, mark.faq[1]).map(line => en
+    ? line.replace('A complimentary introductory chat.', '').replace(' for a complimentary introductory chat.', '.')
+    : line);
+  const serviceSlots = ['ebook', 'rediscover', 'capsule', 'occasion', 'identity'];
+  const planLabels = en ? ['Essential', 'Plus'] : ['Essencial', 'Plus'];
+  const legalLinks = [1, 2, 0].map(index => link(urls[index + 9], legalNames[index])).join(' · ');
+  const checks = digital => `<fieldset><legend>${legalLinks}</legend>
+    <label><input type="checkbox" required name="terms"> ${escape(sourceLine(mark.checkout))}</label>
+    <label><input type="checkbox" name="early"> ${escape(sourceLine(mark.checkout + (digital ? 2 : 1)))}</label></fieldset>`;
+  function serviceDialog(slot, label) {
+    const capsule = slot === 'capsule';
+    const ebook = slot === 'ebook';
+    const price = slot === 'rediscover' ? ['£65', 'R$ 297,00'] : ebook ? ['£14.99', 'R$ 99,00'] : ['£99', 'R$ 497,00', '£149', 'R$ 747,00'];
+    const options = planLabels.map((plan, i) => `<option value="${i}">${plan}</option>`).join('');
+    return `<button type="button" class="cta" data-open="service-dialog">${escape(label)}</button>
+      <dialog id="service-dialog" aria-labelledby="service-dialog-title"><form data-flow="${slot}" data-prices="${JSON.stringify(price).replaceAll('"', '&quot;')}">
+      <button type="button" class="dialog-close" data-close aria-label="${en ? 'Close' : 'Fechar'}">×</button>
+      <h2 id="service-dialog-title">${escape(label)}</h2>
+      ${capsule ? `<label class="choice">${planLabels.join(' / ')} <select name="plan">${options}</select></label>` : ''}
+      <label class="choice">${currency} <select name="currency"><option value="0">GBP</option><option value="1">BRL</option></select></label>
+      <output class="price" aria-live="polite">${price[0]}</output>
+      ${en && !ebook ? '<p data-brl hidden>BRL booking continues in Portuguese.</p>' : ''}
+      ${checks(ebook)}
+      ${button(ebook ? label : proceed)}</form></dialog>`;
+  }
+  function renderOffer(start, end, level, slot) {
+    const [name, tag, title, ...copy] = range(start, end);
+    const label = copy.pop().replace(/^CTA: /, '').replace(/^CTA fechado: /, '').split('. CTA aberto:')[0];
+    const price = copy.pop();
+    const intro = copy.splice(0, copy.findIndex(line => line.startsWith('+'))).flatMap(line => line.split('\n'));
+    let cta;
+    if (slot === 'esf') {
+      const [notice, optin] = sourceLine(mark.waitlist).split(' [ ] ');
+      cta = `<button type="button" class="cta" data-open="waitlist">${label}</button>
+        <dialog id="waitlist" aria-labelledby="waitlist-title"><form data-flow="esf">
+        <button type="button" class="dialog-close" data-close aria-label="Fechar">×</button>
+        <h2 id="waitlist-title">${label}</h2><p>${escape(notice.replace(' [link de privacidade].', ''))} ${link(urls[9], legalNames[0])}.</p>
+        <label><input type="checkbox" required> ${escape(optin.replace(/^\[ \] /, ''))}</label>
+        ${button(label)}</form></dialog>`;
+    } else if (slot === 'occasion' || slot === 'identity') cta = action('contact_click', label);
+    else cta = serviceDialog(slot, label);
+    return { name, description: intro[0], html: `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}<div class="disclosures">${accordions(copy)}</div><p class="price">${escape(price)}</p>${cta}` };
+  }
+
+  const [homeTitle, homeDescription] = seo(mark.seo);
+  const [aboutTitle, aboutDescription] = seo(mark.seo + 1);
+  const homeBody = `<section class="hero"><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${escape(headline)}</h1>
+    ${paragraphs(heroContent)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
+    ${image(en ? 'mayara-en-25.jpg' : 'mayara-hero-new4-opt.jpg', altPortrait, true)}</section>
+    <div class="palette-ribbon" aria-hidden="true"></div>
+    ${section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)))}
+    <section id="services" class="tinted"><span id="servicos"></span><h2>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
+    <section id="${en ? 'about' : 'quem-sou'}" class="split">${image(portrait, altPortrait)}<div><h2>${escape(labels[1])}</h2>${paragraphs([intro])}${link(urls[1], splitCta(bioCta)[0], 'cta')}</div></section>
+    ${en ? '' : (() => {
+      const [name, descriptor, cta] = lines(133);
+      return `<section class="tinted"><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</section>
+        <section id="elegancia-sem-frescura" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
+    })()}
+    <section id="${en ? 'testimonials' : 'depoimentos'}" class="tinted"><h2>${labels[3]}</h2><div class="quotes">${testimonials}</div>${link(urls[7], labels[3], 'secondary')}</section>
+    ${section(sourceLine(mark.faq[0]), accordions(faq), 'faq')}
+    <section class="closing" id="${en ? 'contact' : 'agendamento'}">${closing(2)}${link(urls[8], labels[4], 'secondary')}</section>`;
+  const pages = [page(0, homeTitle, homeDescription, homeBody)];
+  const aboutContent = range(mark.about + 1, mark.services[0] - 1);
+  const [aboutHeadline, aboutIntro, ...history] = aboutContent;
+  let story = '';
+  for (let index = 0; index < history.length; index += 2) {
+    const copy = history[index + 1].split('\n');
+    const last = copy[copy.length - 1];
+    if (last.startsWith('CTA:')) {
+      const [find, talk] = splitCta(copy.pop());
+      story += section(history[index], paragraphs(copy) + `<div class="actions">${link(home + '#services', find, 'cta')}${action('contact_click', talk)}</div>`);
+    } else story += section(history[index], paragraphs(copy));
+  }
+  pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro"><div><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs([aboutIntro])}</div>${image(portrait, altPortrait, true)}</section>${story}`));
+  mark.services.forEach((start, index) => {
+    const offer = renderOffer(start, (mark.services[index + 1] || (en ? 111 : 112)) - 1, 1, serviceSlots[index]);
+    const images = [null, 'mayara-en-34.jpg', null, null, 'mayara-en-44.jpg'];
+    const visual = images[index] ? image(images[index], index === 4
+      ? (en ? 'Mayara Toledo holding colour analysis drapes' : 'Mayara Toledo com tecidos de análise de coloração')
+      : altPortrait) : '';
+    pages.push(page(index + 2, offer.name + ' | Mayara Toledo', offer.description,
+      `<section class="intro offer ${visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
+      <section class="related tinted"><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
   });
-  return `<section class="preview-services" id="servicos">
-    <h2>Serviços</h2>
-    <p>Estrutura provisória com seis espaços para revisão. O total e as modalidades da Cápsula aguardam conferência.</p>
-    ${entries.join('\n')}
-  </section>`;
+  pages.push(page(7, labels[3] + ' | Mayara Toledo', labels[3], `<section class="intro"><h1>${labels[3]}</h1><div class="quotes">${testimonials}</div>${link(home + '#services', explore, 'cta')}</section>`));
+  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro closing">${closing(1)}</section>`));
+  mark.legal.forEach(([start, end], index) => {
+    const [title, ...body] = range(start, end);
+    const digital = index === 1 ? `<h2>${escape(sourceLine(mark.digital))}</h2>${paragraphs([sourceLine(mark.digital + 1)])}` : '';
+    pages.push(page(index + 9, title + ' | Mayara Toledo', title, `<section class="intro legal"><h1>${escape(title)}</h1>
+      ${paragraphs(body)}${digital}</section>`));
+  });
+  return pages;
 }
 
-function applyLayout(html, page) {
-  if (page === 'en.html') return html;
-  if (page === 'index.html') {
-    html = html.replace(/<section[^>]+id="servicos"[^>]*>[\s\S]*?<\/section>/, services())
-      .replace('aria-expanded="false" onclick="toggleMenu()"', 'aria-controls="mobile-menu" aria-expanded="false" onclick="toggleMenu()"');
-  }
-  return html
-    .replace(/(<a href="https:\/\/wa\.me\/[^"]+"[^>]*>)WhatsApp(<\/a>)/g, `$1Link do WhatsApp a validar$2`)
-    .replace('  </footer>', `    <p>Chesterfield · Atendimento online</p>\n    <p>Políticas de privacidade e cookies a validar</p>\n    <a href="#preview-actions">Preferências de análise</a>\n  </footer>`)
-    .replace(/(<small>R\$<\/small>\s*\d+|<small>£<\/small>\s*\d+|R\$\s*\d+|£\s*\d+)/g, 'Valor a validar')
-    .replace(/<button onclick="toggleMenu\(\); setTimeout\(openIntake, 350\);">Agendar conversa<\/button>/, '<a href="#preview-actions" data-preview-event="booking_click" onclick="toggleMenu()">Agendar conversa</a>');
-}
-module.exports = { applyLayout };
+module.exports = { renderLocale };

@@ -3,38 +3,46 @@ const os = require('node:os');
 const path = require('node:path');
 const { buildPreview } = require('../staging/build');
 
-const output = fs.mkdtempSync(path.join(os.tmpdir(), 'mayara-test-'));
-const read = name => fs.readFileSync(path.join(output, name), 'utf8');
-beforeAll(() => buildPreview(output));
-afterAll(() => fs.rmSync(output, { recursive: true, force: true }));
-
-test('preview excludes index signals, private files, production admin and transaction URLs', () => {
-  for (const page of ['index.html', 'en.html', 'elegancia-sem-frescura.html']) {
-    const html = read('public/' + page);
-    expect(html).toContain('name="robots" content="noindex, nofollow, noarchive"');
-    expect(html).not.toMatch(/rel="canonical"|href="https:\/\/(cal\.com|wa\.me|buy\.stripe\.com)|formsubmit\.co\/ajax/);
-    for (const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
-      expect(() => new (require('node:vm').Script)(match[1])).not.toThrow();
-    }
-  }
-  expect(fs.readdirSync(path.join(output, 'public'))).not.toEqual(expect.arrayContaining(['sitemap.xml']));
-  expect(fs.existsSync(path.join(output, 'public/admin.html'))).toBe(false);
-  expect(read('public/robots.txt')).toBe('User-agent: *\nDisallow: /\n');
-  expect(JSON.parse(read('vercel.json')).headers[0].headers).toContainEqual({
-    key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive',
-  });
+test('preview refuses builds without both private inputs', () => {
+  expect(() => buildPreview('unused', ['example.docx', undefined])).toThrow('approved private Word inputs');
 });
 
-test('service entries and locale links are present in HTML before scripts run', () => {
-  const pt = read('public/index.html');
-  const en = read('public/en.html');
-  expect(pt.match(/<summary>[^<]+<\/summary>/g)).toHaveLength(6);
-  expect(en.match(/<div class="service(?: flip)? reveal"/g)).toHaveLength(2);
-  expect(en).toContain('class="palette-ribbon"');
-  expect(en).not.toContain('href="/preview.css"');
-  expect(en.match(/<style>[\s\S]*?<\/style>/)[0]).toBe(
-    fs.readFileSync(path.join(__dirname, '..', 'en.html'), 'utf8').match(/<style>[\s\S]*?<\/style>/)[0],
-  );
-  expect(pt).toContain('href="/en"');
-  expect(en).toMatch(/href="\/"[^>]*>PT</);
+const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYARA_PREVIEW_EN_DOCX;
+(hasPrivateInputs ? describe : describe.skip)('private-source preview', () => {
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'mayara-test-'));
+  const read = name => fs.readFileSync(path.join(output, name), 'utf8');
+  beforeAll(() => buildPreview(output));
+  afterAll(() => fs.rmSync(output, { recursive: true, force: true }));
+
+  test('every page has noindex, one H1, reciprocal language links and no live transaction endpoints', () => {
+    const config = JSON.parse(read('vercel.json'));
+    const routes = new Map([['/', '/index.html'], ...config.rewrites.map(route => [route.source, route.destination])]);
+    expect(routes.size).toBe(26);
+    for (const [route, file] of routes) {
+      const html = read('public' + file);
+      expect(html).toContain('name="robots" content="noindex, nofollow, noarchive"');
+      expect(html.match(/<h1>/g)).toHaveLength(1);
+      expect(html).not.toMatch(/rel="canonical"|https:\/\/(?:cal\.com\/|wa\.me\/|buy\.stripe\.com\/|go\.hotmart\.com\/|docs\.google\.com\/forms)|formsubmit\.co\/ajax/);
+      const translations = Array.from(html.matchAll(/hreflang="(?:pt-BR|en-GB)" href="([^"]+)"/g), match => match[1]);
+      expect(translations).toHaveLength(2);
+      const other = translations.find(item => item !== route);
+      expect(read('public' + routes.get(other))).toContain(`href="${route}"`);
+    }
+    expect(read('public/robots.txt')).toBe('User-agent: *\nDisallow: /\n');
+    expect(config.headers[0].headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' });
+    expect(fs.readdirSync(path.join(output, 'public'))).not.toEqual(expect.arrayContaining(['sitemap.xml', 'admin.html']));
+    expect(config.redirects).toContainEqual({ source: '/elegancia-sem-frescura', destination: '/#elegancia-sem-frescura', permanent: false });
+  });
+
+  test('experience order, PT-only ESF, approved removal and same-page Capsule options', () => {
+    const pt = read('public/index.html');
+    const en = read('public/en.html');
+    expect(pt.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li>/g)).toHaveLength(6);
+    expect(en.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li>/g)).toHaveLength(5);
+    expect(en).not.toMatch(/Elegância sem Frescura|complimentary introductory chat/i);
+    expect(pt).toContain('id="elegancia-sem-frescura"');
+    expect(pt).toContain('£149 | R$ 697,00');
+    expect(read('public/en-wardrobe-capsule-with-intention.html')).toContain('Essential £99 | R$ 497,00 • Plus £149 | R$ 747,00');
+    expect(read('public/capsula-com-intencao.html')).toContain('Essencial £99 | R$ 497,00 • Plus £149 | R$ 747,00');
+  });
 });
