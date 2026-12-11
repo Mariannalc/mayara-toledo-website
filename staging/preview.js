@@ -60,6 +60,17 @@
     observer.observe(esf);
   }
 
+  if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const entrance = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('editorial-enter');
+        entrance.unobserve(entry.target);
+      }
+    });
+    document.querySelectorAll('.service-list, .quotes').forEach(element => entrance.observe(element));
+  }
+
   function updateChoice(value) {
     choice = value;
     try { localStorage.setItem(key, choice); } catch {}

@@ -225,4 +225,13 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     }
   });
 
+  test('AC-407: secondary lists are visible in HTML and motion is opt-in', () => {
+    const css = read('preview.css');
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.editorial-enter \{ animation:/);
+    expect(read('index.html')).toContain('<ol class="service-list">');
+    expect(read('depoimentos.html')).toContain('<div class="quotes">');
+    expect(read('sobre-mim.html')).not.toContain('editorial-enter');
+    expect(read('preview.js')).toContain("document.querySelectorAll('.service-list, .quotes')");
+  });
+
 });

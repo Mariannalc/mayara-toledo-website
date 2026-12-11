@@ -238,3 +238,11 @@ main:has(> .hero) { padding-top: 0; }
     align-items: start; gap: clamp(1.5rem, 5vw, 4rem);
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-enter { animation: editorial-enter 280ms ease-out; }
+}
+@keyframes editorial-enter {
+  from { opacity: .85; transform: translateY(.35rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
