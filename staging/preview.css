@@ -425,6 +425,7 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
 }
 @media (max-width: 360px) {
   body:has(.home-en) { overflow-wrap: anywhere; }
+  body:has(.home-en) .editorial-footer .brand { white-space: normal; }
 }
 @media (max-width: 760px) {
   .about-intro, .offer.split { grid-template-columns: minmax(0, 1fr); }
