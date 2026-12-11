@@ -148,9 +148,10 @@
       rect = label.getBoundingClientRect();
     }
     const availableScroll = document.documentElement.scrollHeight - innerHeight - scrollY;
-    if (overlapsHorizontally && rect.bottom - bottom > availableScroll) {
+    if (overlapsHorizontally && (rect.bottom - bottom > availableScroll
+      || (innerHeight <= 300 && rect.height > bottom - top))) {
       consent.setAttribute('data-above-focus', '');
-      top = consent.getBoundingClientRect().bottom + focusGap;
+      top = Math.max(header.getBoundingClientRect().bottom, consent.getBoundingClientRect().bottom) + focusGap;
       bottom = innerHeight - focusGap;
     }
     if (rect.top < top || rect.bottom > bottom) {

@@ -81,6 +81,9 @@ footer button, #consent button:not(.cta) { background: transparent; border: 1px 
   box-shadow: 0 1rem 3rem #1a0f0d30;
 }
 #consent[data-above-focus] { inset-block: calc(var(--en-home-header-height, var(--header-height)) + .5rem) auto; }
+@media (max-height: 300px) {
+  #consent[data-above-focus] { inset-block-start: .5rem; }
+}
 #consent :is(a, button, input):focus,
 [data-consent-return]:focus { outline: 2px solid var(--gold-text); outline-offset: 4px; }
 [data-palette=pt] .editorial-footer #manage-cookies[data-consent-return]:focus { outline-color: var(--gold); }

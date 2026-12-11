@@ -162,6 +162,19 @@ browserSuite('Lex 233 consent focus', () => {
     }
   }, 15000);
 
+  test.each(['/privacidade', '/en/privacy'])('keeps the heading visible after skipping on %s in a short viewport', async route => {
+    const page = await openPreview(route, { width: 320, height: 225 });
+    try {
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      expect(await page.locator('main').evaluate(element => document.activeElement === element)).toBe(true);
+      await page.keyboard.press('Tab');
+      await expectVisibleFocus(page, 'main h1');
+    } finally {
+      await page.close();
+    }
+  });
+
   test.each(['/', '/en'])('keeps touch controls reachable after reflow on %s', async route => {
     const page = await openPreview(route, { width: 390, height: 844 }, true);
     try {
