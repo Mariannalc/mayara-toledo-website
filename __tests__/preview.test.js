@@ -237,6 +237,16 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     }
   });
 
+  test('AC-419-3: Rediscover prioritizes its lead portrait and ESF keeps its PT-only panels', () => {
+    for (const file of ['redescubra-seu-guarda-roupa.html', 'en-rediscover-your-wardrobe.html']) {
+      expect(read(file)).toMatch(/class="offer-portrait"[^>]*><img src="\/mayara-en-34.jpg"[^>]+fetchpriority="high"/);
+    }
+    const pt = read('index.html');
+    expect(pt.indexOf('class="esf-editorial"')).toBeLessThan(pt.indexOf('class="esf-investment"'));
+    expect(pt).toMatch(/class="esf-editorial"[\s\S]+class="esf-investment"[\s\S]+data-open="waitlist"/);
+    expect(read('en.html')).not.toContain('esf-editorial');
+  });
+
   test('AC-419-2: scroll motion is progressive and FAQs preserve native disclosures', () => {
     const css = read('preview.css');
     const script = read('preview.js');

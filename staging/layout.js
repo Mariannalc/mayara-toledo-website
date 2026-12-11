@@ -194,7 +194,13 @@ ${font}
     } else if (slot === 'occasion' || slot === 'identity') cta = enquiry(label, name);
     else cta = serviceDialog(slot, label);
     const ebookNotice = slot === 'ebook' ? paragraphs([en ? 'Language and final price on Hotmart to be confirmed.' : 'Idioma e preço final na Hotmart a confirmar.']) : '';
-    return { name, description: intro[0], html: `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}<div class="disclosures">${accordions(copy)}</div><p class="price" data-reveal>${escape(price)}</p>${ebookNotice}${cta}` };
+    const heading = `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}`;
+    const disclosures = `<div class="disclosures">${accordions(copy)}</div>`;
+    const investment = `<p class="price" data-reveal>${escape(price)}</p>${ebookNotice}${cta}`;
+    const html = slot === 'esf'
+      ? `<div class="esf-editorial"><div data-reveal>${heading}</div>${disclosures}</div><div class="esf-investment">${investment}</div>`
+      : heading + disclosures + investment;
+    return { name, description: intro[0], html };
   }
 
   const [homeTitle, homeDescription] = seo(mark.seo);
@@ -233,7 +239,7 @@ ${font}
     const images = [null, 'mayara-en-34.jpg', null, null, 'mayara-en-44.jpg'];
     const visual = images[index] ? `<div class="offer-portrait" data-reveal">${image(images[index], index === 4
       ? (en ? 'Mayara Toledo holding colour analysis drapes' : 'Mayara Toledo com tecidos de análise de coloração')
-      : altPortrait)}</div>` : '';
+      : altPortrait, true)}</div>` : '';
     pages.push(page(index + 2, offer.name + ' | Mayara Toledo', offer.description,
       `<section class="intro offer ${index === 0 ? 'looks-intro' : visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
       <section class="related tinted" data-reveal><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
