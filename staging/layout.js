@@ -124,8 +124,9 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
 <link rel="alternate" hreflang="${lang}" href="${route}"><link rel="alternate" hreflang="${altLang}" href="${alternate}">
 <link rel="icon" href="/favicon.svg">
 ${font}
-<link rel="stylesheet" href="/preview.css"><script src="/preview.js" defer></script>
-</head><body>${nav(index)}<main${en && index === 0 ? ' class="home-en"' : ''}${service ? ` data-service="${service}"` : ''}>${body}</main>${footer}${consent}${status}</body></html>` };
+<link rel="stylesheet" href="/preview.css"><link rel="stylesheet" href="/skip-link.css"><script src="/preview.js" defer></script>
+</head><body><a class="skip-link" href="#main-content">${en ? 'Skip to main content' : 'Pular para o conteúdo'}</a>
+${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class="home-en"' : ''}${service ? ` data-service="${service}"` : ''}>${body}</main>${footer}${consent}${status}</body></html>` };
   };
   const seo = line => sourceLine(line).split(/\n/i).map(text => text.replace(/^(title|meta): /i, ''));
   const serviceCards = lines(mark.hero + 4).map((entry, index) => {
@@ -268,7 +269,8 @@ ${font}
   mark.legal.forEach(([start, end], index) => {
     const [title, ...body] = range(start, end);
     const digital = index === 1 ? `<h2>${escape(sourceLine(mark.digital))}</h2>${paragraphs([sourceLine(mark.digital + 1)])}` : '';
-    pages.push(page(index + 9, title + ' | Mayara Toledo', title, `<section class="intro legal"><h1>${escape(title)}</h1>
+    // These text-only pages need an in-content stop after the skip link.
+    pages.push(page(index + 9, title + ' | Mayara Toledo', title, `<section class="intro legal"><h1 tabindex="0">${escape(title)}</h1>
       ${paragraphs(body)}${digital}</section>`));
   });
   pages.push(page(13, faqTitle + ' | Mayara Toledo', faqTitle, `<section class="intro faq-panel"><div class="faq-inner"><h1>${escape(faqTitle)}</h1>${accordions(faq, faqAnswers)}</div></section>`));

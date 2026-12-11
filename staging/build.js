@@ -28,7 +28,7 @@ function buildPreview(output, sources = [
   fs.mkdirSync(publicDirectory, { recursive: true });
   for (const { file, html } of pages) fs.writeFileSync(path.join(publicDirectory, file), html);
   for (const asset of assets) fs.copyFileSync(path.join(root, asset), path.join(publicDirectory, asset));
-  for (const file of ['preview.js', 'preview.css']) {
+  for (const file of ['preview.js', 'preview.css', 'skip-link.css']) {
     fs.copyFileSync(path.join(__dirname, file), path.join(publicDirectory, file));
   }
   fs.writeFileSync(path.join(publicDirectory, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
