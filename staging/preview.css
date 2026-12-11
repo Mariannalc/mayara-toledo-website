@@ -303,6 +303,18 @@ main:has(> .hero) { padding-top: 0; }
   align-items: center;
   gap: clamp(1.5rem, 5vw, 4rem);
 }
+.home-en > :is(.home-introduction, #services, #contact) {
+  min-block-size: calc(100vh - var(--en-home-header-height, var(--header-height)));
+  min-block-size: calc(100svh - var(--en-home-header-height, var(--header-height)));
+}
+.home-en > [id], .home-en #servicos {
+  scroll-margin-block-start: var(--en-home-header-height, var(--header-height));
+}
+.home-en > .hero {
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+}
+body:has(.home-en) > .top { flex-wrap: wrap; }
 .esf-summary { border-block-start: 1px solid var(--gold); }
 .esf-offer { border-block: 1px solid var(--gold); padding-block: 0; }
 .esf-editorial { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -403,6 +415,16 @@ main:has(> .hero) { padding-top: 0; }
   :root:not(.has-preview-js) .menu-toggle { display: none; }
   :root:not(.has-preview-js) main { padding-top: 0; }
   [data-palette=en] .palette-ribbon { height: 56px; }
+  body:has(.home-en) nav.open { max-height: calc(100svh - var(--en-home-header-height, var(--header-height))); }
+  .home-en .hero-copy {
+    min-block-size: 100vh;
+    min-block-size: 100svh;
+    padding-block-start: calc(var(--en-home-header-height, var(--header-height)) + 1.25rem);
+    padding-block-end: clamp(2.8rem, 10.7svh, 5.66rem);
+  }
+}
+@media (max-width: 360px) {
+  body:has(.home-en) { overflow-wrap: anywhere; }
 }
 @media (max-width: 760px) {
   .about-intro, .offer.split { grid-template-columns: minmax(0, 1fr); }

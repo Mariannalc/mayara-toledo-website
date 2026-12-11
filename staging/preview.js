@@ -65,6 +65,11 @@
   const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 60);
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
+  if (document.querySelector('.home-en') && 'ResizeObserver' in window) {
+    const measureHeader = () => document.documentElement.style.setProperty('--en-home-header-height', `${header.getBoundingClientRect().height}px`);
+    measureHeader();
+    new ResizeObserver(measureHeader).observe(header);
+  }
 
   if ('IntersectionObserver' in window) {
     const observeEntrance = (threshold, rootMargin) => new IntersectionObserver((entries, observer) => {

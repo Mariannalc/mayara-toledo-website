@@ -125,7 +125,7 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
 <link rel="icon" href="/favicon.svg">
 ${font}
 <link rel="stylesheet" href="/preview.css"><script src="/preview.js" defer></script>
-</head><body>${nav(index)}<main${service ? ` data-service="${service}"` : ''}>${body}</main>${footer}${consent}${status}</body></html>` };
+</head><body>${nav(index)}<main${en && index === 0 ? ' class="home-en"' : ''}${service ? ` data-service="${service}"` : ''}>${body}</main>${footer}${consent}${status}</body></html>` };
   };
   const seo = line => sourceLine(line).split(/\n/i).map(text => text.replace(/^(title|meta): /i, ''));
   const serviceCards = lines(mark.hero + 4).map((entry, index) => {
@@ -142,7 +142,6 @@ ${font}
     return entries.join('');
   };
   const closing = level => `<h${level}${level === 2 ? ' data-reveal' : ''}>${escape(closeTitle)}</h${level}><div class="actions" data-reveal>${link(home + '#services', explore, 'cta')}${enquiry(contact)}</div>`;
-  const homeClosing = closing(2) + link(urls[8], labels[4], 'secondary');
   const highlightPortrait = `<div class="offer-portrait" data-reveal>${image('mayara-en-34.jpg', altPortrait)}</div>`;
   const faq = range(mark.faq[0] + 1, mark.faq[1]);
   const faqTitle = sourceLine(mark.faq[0]);
@@ -216,7 +215,8 @@ ${font}
     <div class="hero-divider" aria-hidden="true"></div>${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
     <div class="hero-image">${image(heroPortrait, altPortrait, true)}<span class="hero-caption">${heroCaption}</span></div></section>
     <div class="palette-ribbon" aria-hidden="true">${ribbon}</div>
-    ${section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)), ' data-reveal')}
+    ${en ? `<section class="home-introduction"><div data-reveal><h2>${escape(sourceLine(mark.hero + 1))}</h2>${paragraphs(lines(mark.hero + 2))}</div></section>`
+      : section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)), ' data-reveal')}
     <section id="services" class="tinted services-hub"><span id="servicos"></span><h2 data-reveal>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
     ${en ? '' : (() => {
       const [name, descriptor, cta] = lines(133);
@@ -224,7 +224,7 @@ ${font}
         <section id="elegancia-sem-frescura" class="esf-offer" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
     })()}
     <section class="closing${en ? ' home-highlight' : ''}" id="${en ? 'contact' : 'agendamento'}">${en
-      ? `<div>${homeClosing}</div>${highlightPortrait}` : homeClosing}</section>`;
+      ? `<div>${closing(2)}</div>${highlightPortrait}` : closing(2) + link(urls[8], labels[4], 'secondary')}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;

@@ -300,11 +300,25 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   });
 
   test('AC-426: only the EN Home closing has a portrait following its existing actions', () => {
-    expect(read('en.html')).toMatch(/id="contact">[\s\S]*?Your next step starts with you\.[\s\S]*?href="\/en\/contact"[^>]*>Contact<\/a>[\s\S]*?<img src="\/mayara-en-34.jpg"/);
+    expect(read('en.html')).toMatch(/id="contact">[\s\S]*?Your next step starts with you\.[\s\S]*?data-action="contact_click"[\s\S]*?<img src="\/mayara-en-34.jpg"/);
     for (const file of ['en-contact.html', 'en-testimonials.html']) {
       expect(read(file)).toContain('Your next step starts with you.');
       expect(read(file)).not.toContain('/mayara-en-34.jpg');
     }
+  });
+
+  test('AC-431: only EN Home uses a stable viewport minimum and keeps both Contact navigation links', () => {
+    const en = read('en.html');
+    expect(en).toContain('<main class="home-en">');
+    const closing = en.match(/id="contact">([\s\S]*?)<\/section>/)[1];
+    expect(closing).not.toContain('href="/en/contact"');
+    expect(closing).toContain('href="/en#services"');
+    expect(closing).toContain('data-action="contact_click"');
+    expect(en.match(/href="\/en\/contact"/g)).toHaveLength(2);
+    expect(read('en-contact.html')).not.toContain('class="home-en"');
+    expect(read('index.html')).not.toContain('class="home-en"');
+    expect(read('preview.css')).toMatch(/100svh\s*-\s*var\(--en-home-header-height/);
+    expect(read('preview.js')).toMatch(/new ResizeObserver\(measureHeader\)/);
   });
 
   test('AC-427: Manage cookies has a transparent border without removing the focus outline', () => {
