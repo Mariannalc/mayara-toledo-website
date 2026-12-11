@@ -86,15 +86,16 @@
     });
   });
 
-  const notify = () => {
-    status.textContent = english ? 'Actions are simulated in this preview.' : 'As ações são simuladas neste preview.';
+  const notify = destination => {
+    const notice = english ? 'Actions are simulated in this preview.' : 'As ações são simuladas neste preview.';
+    status.textContent = destination ? `${notice} ${destination}` : notice;
     clearTimeout(notify.timer);
     notify.timer = setTimeout(() => { status.textContent = ''; }, 7000);
   };
   document.querySelectorAll('[data-action]').forEach(button => {
     button.addEventListener('click', () => {
       track(button.dataset.action, serviceView ? { service: serviceView.dataset.service } : {});
-      notify();
+      notify(button.dataset.destination);
     });
   });
 
@@ -106,17 +107,19 @@
     const plan = form.elements.plan;
     const brl = form.querySelector('[data-brl]');
     const prices = form.dataset.prices && JSON.parse(form.dataset.prices);
+    const destinations = form.dataset.destinations && JSON.parse(form.dataset.destinations);
+    const query = new URLSearchParams(window.location.search);
+    const priceIndex = () => Number(currency.value) + (plan ? 2 * Number(plan.value) : 0);
     const selections = () => currency ? {
       service,
       currency: currency.value === '0' ? 'GBP' : 'BRL',
       ...(plan ? { plan: plan.value === '0' ? 'essential' : 'plus' } : {}),
     } : { service };
     const updatePrice = () => {
-      form.querySelector('output').value = prices[Number(currency.value) + (plan ? 2 * Number(plan.value) : 0)];
+      form.querySelector('output').value = prices[priceIndex()];
       if (brl) brl.hidden = currency.value !== '1';
     };
     if (!english && currency && service !== 'ebook') {
-      const query = new URLSearchParams(window.location.search);
       if (query.get('currency') === 'BRL') currency.value = '1';
       if (plan && query.get('plan') === 'plus') plan.value = '1';
       updatePrice();
@@ -136,10 +139,13 @@
       track(action, selection);
       dialog.close();
       if (form.dataset.brlRoute && selection.currency === 'BRL') {
-        const query = new URLSearchParams({ currency: selection.currency });
-        if (selection.plan) query.set('plan', selection.plan);
-        window.location.assign(form.dataset.brlRoute + '?' + query);
-      } else notify();
+        const handoff = new URLSearchParams({ currency: selection.currency });
+        if (selection.plan) handoff.set('plan', selection.plan);
+        window.location.assign(form.dataset.brlRoute + '?' + handoff);
+      } else {
+        const showDestination = destinations && (english || query.get('currency') === 'BRL');
+        notify(showDestination ? destinations[service === 'ebook' ? 0 : priceIndex()] : undefined);
+      }
     });
   });
 })();

@@ -11,11 +11,18 @@ const disclosure = (title, content) => `<details><summary>${escape(title)}</summ
 const section = (title, content, id) => `<section${id ? ` id="${id}"` : ''}><h2>${escape(title)}</h2>${content}</section>`;
 const image = (file, alt, hero = false) => `<img src="/${encodeURIComponent(file)}" alt="${escape(alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
 const splitCta = line => line.replace(/^CTA: /, '').split(' | ').map(item => item.replace(/^(Secondary|Secundário): /, ''));
-const action = (event, label) => `<button class="cta" type="button" data-action="${event}">${escape(label)}</button>`;
+const action = (event, label, destination = '') => `<button class="cta" type="button" data-action="${event}"${destination ? ` data-destination="${escape(destination)}"` : ''}>${escape(label)}</button>`;
+const booking = 'https://cal.com/mayaratoledo/';
+const destinations = {
+  ebook: ['https://go.hotmart.com/F108210257K?dp=1'],
+  rediscover: ['rediscover-your-wardrobe', 'redescubra-seu-guarda-roupa-brl'].map(slug => booking + slug),
+  capsule: ['wardrobe-capsule-with-intention-essential', 'capsula-essencial-brl', 'wardrobe-capsule-with-intention-plus', 'capsula-plus-brl'].map(slug => booking + slug),
+};
+const whatsapp = 'https://wa.me/447300462457';
 
 const addresses = {
   pt: ['/', '/sobre-mim', '/looks-com-intencao', '/redescubra-seu-guarda-roupa', '/capsula-com-intencao', '/ocasiao-com-intencao', '/identidade-com-intencao', '/depoimentos', '/contato', '/privacidade', '/termos', '/cancelamento-e-reembolso', '/cookies'],
-  en: ['/en', '/en/about', '/en/looks-with-intention', '/en/rediscover-your-wardrobe', '/en/wardrobe-capsule-with-intention', '/en/special-occasion-styling', '/en/identity-with-intention', '/en/testimonials', '/en/contact', '/en/privacy', '/en/terms', '/en/cancellation-and-refunds', '/en/cookies'],
+  en: ['/en', '/en/about', '/en/looks-with-intention', '/en/rediscover-your-wardrobe', '/en/wardrobe-capsule-with-intention', '/en/special-occasion-styling', '/en/identity-with-intention', '/en/testimonials', '/en/contact', '/en/privacy', '/en/terms', '/en/cancellation-and-refunds', '/en/cookies', '/en/faq'],
 };
 const markers = {
   pt: { hero: 15, about: 22, services: [33, 46, 61, 80, 95], esf: 112, close: 135, faq: [136, 152], seo: 183, legal: [[195, 205], [206, 216], [217, 223], [227, 228]], cookies: 230, checkout: 238, digital: 225, waitlist: 241 },
@@ -30,6 +37,7 @@ function renderLocale(locale, source, root) {
   const lang = en ? 'en-GB' : 'pt-BR';
   const altLang = en ? 'pt-BR' : 'en-GB';
   const home = urls[0];
+  const enquiry = label => action('contact_click', label, en ? whatsapp : '');
   const labels = en
     ? ['Home', 'About', 'Services', 'Testimonials', 'Contact', 'PT', 'Manage cookies']
     : ['Início', 'Sobre mim', 'Serviços', 'Depoimentos', 'Contato', 'EN', 'Gerenciar cookies'];
@@ -57,9 +65,9 @@ function renderLocale(locale, source, root) {
   const nav = index => `<header class="top"><a class="brand" href="${home}">Mayara Toledo</a>
     <div class="navigation"><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="navigation">${labels[2]} <span aria-hidden="true">☰</span></button>
     <nav id="navigation" aria-label="${en ? 'Main navigation' : 'Navegação principal'}">${menu}</nav>
-    <a class="language" href="${other[index]}" lang="${altLang}" hreflang="${altLang}">${labels[5]}</a></div></header>`;
+    <a class="language" href="${other[index] || '/#faq'}" lang="${altLang}" hreflang="${altLang}">${labels[5]}</a></div></header>`;
   const footer = `<footer><p class="signature">${escape(signature)}</p><p>Chesterfield, UK · ${en ? 'Online consultations' : 'Atendimento online internacional'}</p>
-    <div class="footer-links"><a href="https://www.instagram.com/bymayaratoledo/">Instagram</a>${action('contact_click', 'WhatsApp')}
+    <div class="footer-links"><a href="https://www.instagram.com/bymayaratoledo/">Instagram</a>${enquiry('WhatsApp')}
     ${legalNames.map((name, index) => link(urls[index + 9], name)).join('')}
     <button type="button" id="manage-cookies">${labels[6]}</button></div></footer>`;
   const consent = `<aside id="consent" aria-labelledby="consent-heading" hidden><h2 id="consent-heading">${labels[6]}</h2>
@@ -72,12 +80,13 @@ function renderLocale(locale, source, root) {
   const slug = route => route === '/' ? 'index' : route.slice(1).replaceAll('/', '-');
   const page = (index, title, description, body, service = '') => {
     const route = urls[index];
+    const alternate = other[index] || '/#faq';
     return { route, file: slug(route) + '.html', html: `<!doctype html>
 <html lang="${lang}" data-palette="${palette}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}">
-<link rel="alternate" hreflang="${lang}" href="${route}"><link rel="alternate" hreflang="${altLang}" href="${other[index]}">
+<link rel="alternate" hreflang="${lang}" href="${route}"><link rel="alternate" hreflang="${altLang}" href="${alternate}">
 <link rel="icon" href="/favicon.svg">
 ${font}
 <link rel="stylesheet" href="/preview.css"><script src="/preview.js" defer></script>
@@ -86,7 +95,8 @@ ${font}
   const seo = line => sourceLine(line).split(/\n/i).map(text => text.replace(/^(title|meta): /i, ''));
   const serviceCards = lines(mark.hero + 4).map((entry, index) => {
     const [need, name] = entry.split(' → ');
-    return `<li><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}"><span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></a></li>`;
+    const legacyId = en && index === 1 ? ' id="personal-styling"' : en && index === 2 ? ' id="colour-analysis"' : '';
+    return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}"><span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></a></li>`;
   }).join('');
   const accordions = blocks => {
     const entries = [];
@@ -95,13 +105,12 @@ ${font}
     }
     return entries.join('');
   };
-  const closing = level => `<h${level}>${escape(closeTitle)}</h${level}><div class="actions">${link(home + '#services', explore, 'cta')}${action('contact_click', contact)}</div>`;
+  const closing = level => `<h${level}>${escape(closeTitle)}</h${level}><div class="actions">${link(home + '#services', explore, 'cta')}${enquiry(contact)}</div>`;
   const testimonials = en ? '' : Array.from(fs.readFileSync(path.join(root, 'index.html'), 'utf8')
     .matchAll(/<p class="depo-quote">([^<]+)<\/p>\s*<span class="depo-author">([^<]+)<\/span>/g),
   ([, quote, cite]) => `<figure><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`).join('');
-  const faq = range(mark.faq[0] + 1, mark.faq[1]).map(line => en
-    ? line.replace('A complimentary introductory chat.', '').replace(' for a complimentary introductory chat.', '.')
-    : line);
+  const faq = range(mark.faq[0] + 1, mark.faq[1]);
+  const faqTitle = sourceLine(mark.faq[0]);
   const serviceSlots = ['ebook', 'rediscover', 'capsule', 'occasion', 'identity'];
   const planLabels = en ? ['Essential', 'Plus'] : ['Essencial', 'Plus'];
   const legalLinks = [1, 2, 0].map(index => link(urls[index + 9], legalNames[index])).join(' · ');
@@ -114,8 +123,10 @@ ${font}
     const price = slot === 'rediscover' ? ['£65', 'R$ 297,00'] : ebook ? ['£14.99', 'R$ 99,00'] : ['£99', 'R$ 497,00', '£149', 'R$ 747,00'];
     const brlRoute = en && !ebook ? other[slot === 'rediscover' ? 3 : 4] : '';
     const options = planLabels.map((plan, i) => `<option value="${i}">${plan}</option>`).join('');
+    const destinationList = en ? destinations[slot] : destinations[slot].map((url, index) => index % 2 ? url : null);
+    const simulatedDestinations = en || !ebook ? ` data-destinations="${escape(JSON.stringify(destinationList))}"` : '';
     return `<button type="button" class="cta" data-open="service-dialog">${escape(label)}</button>
-      <dialog id="service-dialog" aria-labelledby="service-dialog-title"><form data-flow="${slot}"${brlRoute ? ` data-brl-route="${brlRoute}"` : ''} data-prices="${JSON.stringify(price).replaceAll('"', '&quot;')}">
+      <dialog id="service-dialog" aria-labelledby="service-dialog-title"><form data-flow="${slot}"${brlRoute ? ` data-brl-route="${brlRoute}"` : ''} data-prices="${JSON.stringify(price).replaceAll('"', '&quot;')}"${simulatedDestinations}>
       <button type="button" class="dialog-close" data-close aria-label="${en ? 'Close' : 'Fechar'}">×</button>
       <h2 id="service-dialog-title">${escape(label)}</h2>
       ${capsule ? `<label class="choice">${planLabels.join(' / ')} <select name="plan">${options}</select></label>` : ''}
@@ -139,16 +150,18 @@ ${font}
         <h2 id="waitlist-title">${label}</h2><p>${escape(notice.replace(' [link de privacidade].', ''))} ${link(urls[9], legalNames[0])}.</p>
         <label><input type="checkbox" required> ${escape(optin.replace(/^\[ \] /, ''))}</label>
         ${button(label)}</form></dialog>`;
-    } else if (slot === 'occasion' || slot === 'identity') cta = action('contact_click', label);
+    } else if (slot === 'occasion' || slot === 'identity') cta = enquiry(label);
     else cta = serviceDialog(slot, label);
     return { name, description: intro[0], html: `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}<div class="disclosures">${accordions(copy)}</div><p class="price">${escape(price)}</p>${cta}` };
   }
 
   const [homeTitle, homeDescription] = seo(mark.seo);
   const [aboutTitle, aboutDescription] = seo(mark.seo + 1);
-  const homeBody = `<section class="hero"><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${escape(headline)}</h1>
-    ${paragraphs(heroContent)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
-    ${image(en ? 'mayara-en-25.jpg' : 'mayara-hero-new4-opt.jpg', altPortrait, true)}</section>
+  const heroHeading = en ? escape(headline).replace(/you are today\.$/, '<em>you are today.</em>') : escape(headline);
+  const heroImage = en ? `<div class="hero-image">${image('mayara-en-25.jpg', altPortrait, true)}<span class="hero-caption">Mayara Toledo · Image Consultant</span></div>` : image('mayara-hero-new4-opt.jpg', altPortrait, true);
+  const homeBody = `<section class="hero"${en ? ' id="top"' : ''}><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${heroHeading}</h1>
+    ${en ? '<div class="hero-divider" aria-hidden="true"></div>' : ''}${paragraphs(heroContent)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
+    ${heroImage}</section>
     <div class="palette-ribbon" aria-hidden="true"></div>
     ${section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)))}
     <section id="services" class="tinted"><span id="servicos"></span><h2>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
@@ -158,9 +171,9 @@ ${font}
       return `<section class="tinted"><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</section>
         <section id="elegancia-sem-frescura" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
     })()}
-    <section id="${en ? 'testimonials' : 'depoimentos'}" class="tinted"><h2>${labels[3]}</h2><div class="quotes">${testimonials}</div>${link(urls[7], labels[3], 'secondary')}</section>
-    ${section(sourceLine(mark.faq[0]), accordions(faq), 'faq')}
-    <section class="closing" id="${en ? 'contact' : 'agendamento'}">${closing(2)}${link(urls[8], labels[4], 'secondary')}</section>`;
+    ${en ? '' : `<section id="depoimentos" class="tinted"><h2>${labels[3]}</h2><div class="quotes">${testimonials}</div>${link(urls[7], labels[3], 'secondary')}</section>`}
+    ${section(faqTitle, en ? link(urls[13], 'Read the FAQ', 'secondary') : accordions(faq), 'faq')}
+    <section class="closing" id="${en ? 'contact' : 'agendamento'}">${en ? '<span id="testimonials"></span>' : ''}${closing(2)}${link(urls[8], labels[4], 'secondary')}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;
@@ -170,7 +183,7 @@ ${font}
     const last = copy[copy.length - 1];
     if (last.startsWith('CTA:')) {
       const [find, talk] = splitCta(copy.pop());
-      story += section(history[index], paragraphs(copy) + `<div class="actions">${link(home + '#services', find, 'cta')}${action('contact_click', talk)}</div>`);
+      story += section(history[index], paragraphs(copy) + `<div class="actions">${link(home + '#services', find, 'cta')}${enquiry(talk)}</div>`);
     } else story += section(history[index], paragraphs(copy));
   }
   pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro"><div><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs([aboutIntro])}</div>${image(portrait, altPortrait, true)}</section>${story}`));
@@ -184,7 +197,9 @@ ${font}
       `<section class="intro offer ${visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
       <section class="related tinted"><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
   });
-  pages.push(page(7, labels[3] + ' | Mayara Toledo', labels[3], `<section class="intro"><h1>${labels[3]}</h1><div class="quotes">${testimonials}</div>${link(home + '#services', explore, 'cta')}</section>`));
+  pages.push(page(7, labels[3] + ' | Mayara Toledo', en ? closeTitle : labels[3], en
+    ? `<section class="intro closing" id="testimonials">${closing(1)}</section>`
+    : `<section class="intro"><h1>${labels[3]}</h1><div class="quotes">${testimonials}</div>${link(home + '#services', explore, 'cta')}</section>`));
   pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro closing">${closing(1)}</section>`));
   mark.legal.forEach(([start, end], index) => {
     const [title, ...body] = range(start, end);
@@ -192,6 +207,7 @@ ${font}
     pages.push(page(index + 9, title + ' | Mayara Toledo', title, `<section class="intro legal"><h1>${escape(title)}</h1>
       ${paragraphs(body)}${digital}</section>`));
   });
+  if (en) pages.push(page(13, faqTitle + ' | Mayara Toledo', faqTitle, `<section class="intro"><h1>${faqTitle}</h1>${accordions(faq)}</section>`));
   return pages;
 }
 

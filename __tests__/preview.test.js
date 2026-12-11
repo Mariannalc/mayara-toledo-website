@@ -17,16 +17,21 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   test('every page has noindex, one H1, reciprocal language links and no live transaction endpoints', () => {
     const config = JSON.parse(read('vercel.json'));
     const routes = new Map([['/', '/index.html'], ...config.rewrites.map(route => [route.source, route.destination])]);
-    expect(routes.size).toBe(26);
+    expect(routes.size).toBe(27);
     for (const [route, file] of routes) {
       const html = read('public' + file);
       expect(html).toContain('name="robots" content="noindex, nofollow, noarchive"');
       expect(html.match(/<h1>/g)).toHaveLength(1);
-      expect(html).not.toMatch(/rel="canonical"|https:\/\/(?:cal\.com\/|wa\.me\/|buy\.stripe\.com\/|go\.hotmart\.com\/|docs\.google\.com\/forms)|formsubmit\.co\/ajax/);
+      expect(html).not.toMatch(/rel="canonical"|(?:href|action|src)="https:\/\/(?:cal\.com\/|wa\.me\/|buy\.stripe\.com\/|go\.hotmart\.com\/|docs\.google\.com\/forms|formsubmit\.co\/ajax)/);
       const translations = Array.from(html.matchAll(/hreflang="(?:pt-BR|en-GB)" href="([^"]+)"/g), match => match[1]);
       expect(translations).toHaveLength(2);
       const other = translations.find(item => item !== route);
-      expect(read('public' + routes.get(other))).toContain(`href="${route}"`);
+      if (route === '/en/faq') {
+        expect(other).toBe('/#faq');
+        expect(read('public/index.html')).toContain('id="faq"');
+      } else {
+        expect(read('public' + routes.get(other))).toContain(`href="${route}"`);
+      }
     }
     expect(read('public/robots.txt')).toBe('User-agent: *\nDisallow: /\n');
     expect(config.headers[0].headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' });
@@ -38,11 +43,17 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     const pt = read('public/index.html');
     const en = read('public/en.html');
     expect(pt.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li>/g)).toHaveLength(6);
-    expect(en.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li>/g)).toHaveLength(5);
+    expect(en.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li\b/g)).toHaveLength(5);
     expect(en).not.toMatch(/Elegância sem Frescura|complimentary introductory chat/i);
     expect(pt).toContain('id="elegancia-sem-frescura"');
     expect(pt).toContain('£149 | R$ 697,00');
     expect(read('public/en-wardrobe-capsule-with-intention.html')).toContain('Essential £99 | R$ 497,00 • Plus £149 | R$ 747,00');
     expect(read('public/capsula-com-intencao.html')).toContain('Essencial £99 | R$ 497,00 • Plus £149 | R$ 747,00');
+    const faq = read('public/en-faq.html');
+    expect(faq.match(/<details>/g)).toHaveLength(7);
+    expect(faq).toContain('for a complimentary introductory chat.');
+    const closing = read('public/en-testimonials.html');
+    expect(closing).toContain('Your next step starts with you.');
+    expect(closing).not.toContain('<blockquote>');
   });
 });
