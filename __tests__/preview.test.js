@@ -231,8 +231,9 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
       expect(about).toMatch(/<div class="about-portrait"><img[^>]+><\/div><div class="about-copy" data-reveal>/);
       const home = read(prefix ? 'en.html' : 'index.html');
       if (!prefix) {
-        expect(home.match(/class="service-portrait"/g)).toHaveLength(1);
-        expect(home).toMatch(/id="rediscover"[^]*?service-portrait[^]*?mayara-en-34/);
+        const services = home.match(/<section id="services"[^>]*>([\s\S]*?)<\/section>/)[1];
+        expect(services).not.toMatch(/service-portrait|mayara-en-34\.jpg/);
+        expect(services).toContain('<li id="rediscover"><a href="/redescubra-seu-guarda-roupa" data-reveal><div class="service-label"><span>Tenho peças que adoro, mas não sei como usar.</span><strong>Redescubra seu Guarda-Roupa <span aria-hidden="true">→</span></strong></div></a></li>');
       }
       expect(home).not.toContain('mayara-en-44.jpg');
       expect(read(prefix ? 'en-contact.html' : 'contato.html')).toContain('contact-panel');
@@ -301,7 +302,6 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
 
   test('AC-424-1: PT summary places the existing portrait after its anchored CTA', () => {
     expect(read('index.html')).toMatch(/<section class="[^"]*esf-summary[^"]*"[^>]*>[\s\S]*?href="#elegancia-sem-frescura"[\s\S]*?<img src="\/mayara-en-34.jpg"[^>]*>[\s\S]*?<\/section>\s*<section id="elegancia-sem-frescura"/);
-    expect(read('index.html')).toMatch(/class="service-portrait"><img src="\/mayara-en-34.jpg"/);
     for (const file of ['redescubra-seu-guarda-roupa.html', 'en-rediscover-your-wardrobe.html']) {
       expect(read(file)).toMatch(/class="offer-portrait" data-reveal"><img src="\/mayara-en-34.jpg"/);
     }

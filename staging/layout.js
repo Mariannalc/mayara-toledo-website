@@ -131,8 +131,7 @@ ${font}
   const serviceCards = lines(mark.hero + 4).map((entry, index) => {
     const [need, name] = entry.split(' → ');
     const legacyId = index === 1 ? (en ? ' id="personal-styling"' : ' id="rediscover"') : en && index === 2 ? ' id="colour-analysis"' : '';
-    const visual = !en && index === 1 ? `<div class="service-portrait">${image('mayara-en-34.jpg', '')}</div>` : '';
-    return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}" data-reveal><div class="service-label"><span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></div>${visual}</a></li>`;
+    return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}" data-reveal><div class="service-label"><span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></div></a></li>`;
   }).join('');
   const accordions = (blocks, answers = {}) => {
     const entries = [];
