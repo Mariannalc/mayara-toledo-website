@@ -21,7 +21,7 @@ const destinations = {
 const whatsapp = 'https://wa.me/447300462457';
 
 const addresses = {
-  pt: ['/', '/sobre-mim', '/looks-com-intencao', '/redescubra-seu-guarda-roupa', '/capsula-com-intencao', '/ocasiao-com-intencao', '/identidade-com-intencao', '/depoimentos', '/contato', '/privacidade', '/termos', '/cancelamento-e-reembolso', '/cookies'],
+  pt: ['/', '/sobre-mim', '/looks-com-intencao', '/redescubra-seu-guarda-roupa', '/capsula-com-intencao', '/ocasiao-com-intencao', '/identidade-com-intencao', '/depoimentos', '/contato', '/privacidade', '/termos', '/cancelamento-e-reembolso', '/cookies', '/perguntas-frequentes'],
   en: ['/en', '/en/about', '/en/looks-with-intention', '/en/rediscover-your-wardrobe', '/en/wardrobe-capsule-with-intention', '/en/special-occasion-styling', '/en/identity-with-intention', '/en/testimonials', '/en/contact', '/en/privacy', '/en/terms', '/en/cancellation-and-refunds', '/en/cookies', '/en/faq'],
 };
 const markers = {
@@ -49,6 +49,7 @@ function renderLocale(locale, source, root) {
   const range = (start, end) => source.slice(start - 1, end).filter(Boolean);
   const [kicker, headline, ...heroContent] = lines(mark.hero);
   const heroCtas = splitCta(heroContent.pop());
+  const heroParagraphs = heroContent.filter(line => line.trim() && (!en || line !== 'A complimentary introductory chat.'));
   const [closeTitle, closeActions, signature] = lines(mark.close);
   const [intro, bioCta] = lines(mark.hero + 6);
   const [explore, contact] = splitCta(closeActions);
@@ -56,17 +57,27 @@ function renderLocale(locale, source, root) {
   const portrait = en ? 'mayara-en-17.jpg' : 'Mayara Toledo-35-opt.jpg';
   const legalNames = mark.legal.map(([start]) => sourceLine(start));
   const serviceNames = mark.services.map(sourceLine);
-  const menu = [link(home, labels[0]), link(urls[1], labels[1]), link(home + '#services', labels[2]), link(urls[7], labels[3]), link(urls[8], labels[4]), en ? link(urls[13], 'FAQ') : ''].join('');
+  const menuRoutes = [home, urls[1], home + '#services', urls[7], urls[8], urls[13]];
+  const menuLabels = [...labels.slice(0, 5), 'FAQ'];
+  const menu = index => menuRoutes.map((href, i) =>
+    `<a href="${href}"${href === urls[index] ? ' aria-current="page"' : ''}>${menuLabels[i]}</a>`
+  ).join('');
   const cookieCopy = lines(mark.cookies)[0];
   const cookieLabels = en ? ['Accept optional', 'Reject optional', 'Customise'] : ['Aceitar opcionais', 'Rejeitar opcionais', 'Personalizar'];
   const currency = en ? 'Select currency' : 'Escolha a moeda';
   const proceed = en ? 'Continue to booking' : 'Continuar';
 
   const nav = index => `<header class="top"><a class="brand" href="${home}">Mayara Toledo</a>
-    <div class="navigation"><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="navigation">${labels[2]} <span aria-hidden="true">☰</span></button>
-    <nav id="navigation" aria-label="${en ? 'Main navigation' : 'Navegação principal'}">${menu}</nav>
-    <a class="language" href="${other[index] || '/#faq'}" lang="${altLang}" hreflang="${altLang}">${labels[5]}</a></div></header>`;
-  const instagram = '<a href="https://www.instagram.com/bymayaratoledo/">Instagram</a>';
+    <div class="navigation"><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button>
+    <nav id="navigation" aria-label="${en ? 'Main navigation' : 'Navegação principal'}">${menu(index)}</nav>
+    <a class="language" href="${other[index]}" lang="${altLang}" hreflang="${altLang}">${labels[5]}</a></div></header>`;
+  const socialIcon = content => `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24">${content}</svg>`;
+  const instagramIcon = socialIcon('<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>');
+  const whatsappIcon = socialIcon('<path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.5L3 21l1.6-4.8a8.5 8.5 0 1 1 15.9-4.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.7 7.5c.5-.3.9-.2 1.1.3l.9 1.9c.1.3-.1.7-.7 1.3.6 1.4 1.6 2.4 3 3 .6-.6 1-.9 1.3-.7l1.9.9c.5.2.6.6.3 1.1-.5 1-1.4 1.4-2.4 1.2-3.2-.6-6-3.4-6.6-6.6-.2-1 .2-1.9 1.2-2.4Z" fill="currentColor"/>');
+  const social = `<div class="footer-social">
+    <a aria-label="Instagram" href="https://www.instagram.com/bymayaratoledo/">${instagramIcon}</a>
+    <button type="button" aria-label="WhatsApp" data-action="contact_click" data-destination="${whatsapp}">${whatsappIcon}</button>
+  </div>`;
   const manageCookies = `<button type="button" id="manage-cookies">${labels[6]}</button>`;
   const footerGroup = (title, links) => `<div><h2>${title}</h2><ul>${links.map(item => `<li>${item}</li>`).join('')}</ul></div>`;
   const footer = en ? `<footer class="editorial-footer">
@@ -76,13 +87,13 @@ function renderLocale(locale, source, root) {
       ${footerGroup('Experiences', serviceNames.map((name, i) => link(urls[i + 2], name)))}
     </div>
     <div class="footer-base">
-      <div class="footer-links">${instagram}${enquiry('WhatsApp')}${manageCookies}</div>
+      <div class="footer-links">${social}${manageCookies}</div>
       <small>© 2026 Mayara Toledo</small>
     </div>
   </footer>` : `<footer><p class="signature">${escape(signature)}</p><p>Chesterfield, UK · ${en ? 'Online consultations' : 'Atendimento online internacional'}</p>
-    <div class="footer-links">${instagram}${enquiry('WhatsApp')}
+    <div class="footer-base"><div class="footer-links">${social}${link(urls[1], labels[1])}${link(urls[13], 'FAQ')}
     ${legalNames.map((name, index) => link(urls[index + 9], name)).join('')}
-    ${manageCookies}</div></footer>`;
+    ${manageCookies}</div></div></footer>`;
   const consent = `<aside id="consent" aria-labelledby="consent-heading" hidden><h2 id="consent-heading">${labels[6]}</h2>
     ${paragraphs([cookieCopy])}${link(urls[12], legalNames[3])}
     <div class="actions">${cookieLabels.map((label, i) => `<button type="button" data-consent="${['granted', 'denied', 'customise'][i]}">${label}</button>`).join('')}</div>
@@ -93,7 +104,7 @@ function renderLocale(locale, source, root) {
   const slug = route => route === '/' ? 'index' : route.slice(1).replaceAll('/', '-');
   const page = (index, title, description, body, service = '') => {
     const route = urls[index];
-    const alternate = other[index] || '/#faq';
+    const alternate = other[index];
     return { route, file: slug(route) + '.html', html: `<!doctype html>
 <html lang="${lang}" data-palette="${palette}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -143,8 +154,8 @@ ${font}
       <button type="button" class="dialog-close" data-close aria-label="${en ? 'Close' : 'Fechar'}">×</button>
       <h2 id="service-dialog-title">${escape(label)}</h2>
       ${capsule ? `<label class="choice">${planLabels.join(' / ')} <select name="plan">${options}</select></label>` : ''}
-      <label class="choice">${currency} <select name="currency"><option value="0">GBP</option><option value="1">BRL</option></select></label>
-      <output class="price" aria-live="polite">${price[0]}</output>
+      <label class="choice">${currency} <select name="currency"><option value="0">GBP</option><option value="1"${en ? '' : ' selected'}>BRL</option></select></label>
+      <output class="price" aria-live="polite">${price[en ? 0 : 1]}</output>
       ${en && !ebook ? '<p data-brl hidden>BRL booking continues in Portuguese.</p>' : ''}
       ${checks(ebook)}
       ${button(ebook ? label : proceed)}</form></dialog>`;
@@ -152,7 +163,7 @@ ${font}
   function renderOffer(start, end, level, slot) {
     const [name, tag, title, ...copy] = range(start, end);
     const label = copy.pop().replace(/^CTA: /, '').replace(/^CTA fechado: /, '').split('. CTA aberto:')[0];
-    const price = copy.pop();
+    const price = copy.pop().replace(en ? / \| R\$ [\d.,]+/g : /£[\d.]+ \| /g, '');
     const intro = copy.splice(0, copy.findIndex(line => line.startsWith('+'))).flatMap(line => line.split('\n'));
     let cta;
     if (slot === 'esf') {
@@ -173,7 +184,7 @@ ${font}
   const heroHeading = en ? escape(headline).replace(/you are today\.$/, '<em>you are today.</em>') : escape(headline);
   const heroImage = en ? `<div class="hero-image">${image('mayara-en-25.jpg', altPortrait, true)}<span class="hero-caption">Mayara Toledo · Image Consultant</span></div>` : image('mayara-hero-new4-opt.jpg', altPortrait, true);
   const homeBody = `<section class="hero"${en ? ' id="top"' : ''}><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${heroHeading}</h1>
-    ${en ? '<div class="hero-divider" aria-hidden="true"></div>' : ''}${paragraphs(heroContent)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
+    ${en ? '<div class="hero-divider" aria-hidden="true"></div>' : ''}${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
     ${heroImage}</section>
     <div class="palette-ribbon" aria-hidden="true"></div>
     ${section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)))}
@@ -185,7 +196,6 @@ ${font}
         <section id="elegancia-sem-frescura" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
     })()}
     ${en ? '' : `<section id="depoimentos" class="tinted"><h2>${labels[3]}</h2><div class="quotes">${testimonials}</div>${link(urls[7], labels[3], 'secondary')}</section>`}
-    ${en ? '' : section(faqTitle, accordions(faq), 'faq')}
     <section class="closing" id="${en ? 'contact' : 'agendamento'}">${en ? '<span id="testimonials"></span>' : ''}${closing(2)}${link(urls[8], labels[4], 'secondary')}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
@@ -220,7 +230,7 @@ ${font}
     pages.push(page(index + 9, title + ' | Mayara Toledo', title, `<section class="intro legal"><h1>${escape(title)}</h1>
       ${paragraphs(body)}${digital}</section>`));
   });
-  if (en) pages.push(page(13, faqTitle + ' | Mayara Toledo', faqTitle, `<section class="intro"><h1>${faqTitle}</h1>${accordions(faq)}</section>`));
+  pages.push(page(13, faqTitle + ' | Mayara Toledo', faqTitle, `<section class="intro"><h1>${escape(faqTitle)}</h1>${accordions(faq)}</section>`));
   return pages;
 }
 

@@ -17,7 +17,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   test('every page has noindex, one H1, reciprocal language links and no live transaction endpoints', () => {
     const config = JSON.parse(read('vercel.json'));
     const routes = new Map([['/', '/index.html'], ...config.rewrites.map(route => [route.source, route.destination])]);
-    expect(routes.size).toBe(27);
+    expect(routes.size).toBe(28);
     for (const [route, file] of routes) {
       const html = read('public' + file);
       expect(html).toContain('name="robots" content="noindex, nofollow, noarchive"');
@@ -26,12 +26,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
       const translations = Array.from(html.matchAll(/hreflang="(?:pt-BR|en-GB)" href="([^"]+)"/g), match => match[1]);
       expect(translations).toHaveLength(2);
       const other = translations.find(item => item !== route);
-      if (route === '/en/faq') {
-        expect(other).toBe('/#faq');
-        expect(read('public/index.html')).toContain('id="faq"');
-      } else {
-        expect(read('public' + routes.get(other))).toContain(`href="${route}"`);
-      }
+      expect(read('public' + routes.get(other))).toContain(`href="${route}"`);
     }
     expect(read('public/robots.txt')).toBe('User-agent: *\nDisallow: /\n');
     expect(config.headers[0].headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' });
@@ -46,9 +41,9 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(en.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li\b/g)).toHaveLength(5);
     expect(en).not.toMatch(/Elegância sem Frescura|complimentary introductory chat/i);
     expect(pt).toContain('id="elegancia-sem-frescura"');
-    expect(pt).toContain('£149 | R$ 697,00');
-    expect(read('public/en-wardrobe-capsule-with-intention.html')).toContain('Essential £99 | R$ 497,00 • Plus £149 | R$ 747,00');
-    expect(read('public/capsula-com-intencao.html')).toContain('Essencial £99 | R$ 497,00 • Plus £149 | R$ 747,00');
+    expect(pt).toContain('Investimento regular: R$ 697,00. Inscrições somente durante lançamentos.');
+    expect(read('public/en-wardrobe-capsule-with-intention.html')).toContain('Essential £99 • Plus £149');
+    expect(read('public/capsula-com-intencao.html')).toContain('Essencial R$ 497,00 • Plus R$ 747,00');
     const faq = read('public/en-faq.html');
     expect(faq.match(/<details>/g)).toHaveLength(7);
     expect(faq).toContain('for a complimentary introductory chat.');
@@ -81,10 +76,21 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
       expect(home).toContain(`id="${anchor}"`);
     }
     expect(about).toContain('href="/sobre-mim"');
-    expect(faq).toContain('href="/#faq"');
-    expect(read('preview.js')).toMatch(/['"]about['"], ['"]faq['"]/);
+    expect(faq).toContain('href="/perguntas-frequentes"');
+    const ptFaq = read('perguntas-frequentes.html');
+    expect(ptFaq).toContain('href="/en/faq"');
+    expect(ptFaq.match(/<details>/g)).toHaveLength(8);
+    expect(read('index.html')).not.toContain(ptFaq.match(/<summary>(.+?)<\/summary>/)[1]);
   });
-  test('AC-2: the English footer groups approved routes and keeps consent and contact simulation', () => {
+  test('AC-3: page navigation and locale defaults identify their state', () => {
+    expect(read('en-about.html')).toMatch(/<a[^>]*href="\/en\/about" aria-current="page">About/);
+    expect(read('en.html')).toMatch(/<a[^>]*href="\/en" aria-current="page">Home/);
+    expect(read('looks-com-intencao.html')).toContain('<option value="1" selected>BRL</option>');
+    expect(read('looks-com-intencao.html')).toContain('aria-live="polite">R$ 99,00');
+    expect(read('en-looks-with-intention.html')).toContain('aria-live="polite">£14.99');
+  });
+
+  test('AC-4: the English footer groups approved routes and keeps consent and contact simulation', () => {
     const footer = read('en.html').match(/<footer[^>]*>([\s\S]+?)<\/footer>/)[1];
     expect(footer).toContain('class="brand" href="/en">Mayara Toledo');
     expect(footer.match(/<ul>/g)).toHaveLength(2);
@@ -92,7 +98,12 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
       expect(footer).toContain(`href="${route}"`);
     }
     expect(footer).toContain('https://www.instagram.com/bymayaratoledo/');
-    expect(footer).toContain('data-action="contact_click"');
+    for (const file of ['en.html', 'index.html']) {
+      const social = read(file).match(/<div class="footer-social">([\s\S]*?)<\/div>/)[1];
+      expect(social).toMatch(/aria-label="Instagram" href="https:\/\/www.instagram.com\/bymayaratoledo\/"/);
+      expect(social).toMatch(/aria-label="WhatsApp" data-action="contact_click" data-destination="https:\/\/wa.me\//);
+      expect(social.match(/aria-hidden="true"/g)).toHaveLength(2);
+    }
     expect(footer).toContain('id="manage-cookies"');
     expect(footer).toContain('© 2026 Mayara Toledo');
     expect(footer).not.toMatch(/href="\/en\/(privacy|terms|cancellation-and-refunds|cookies)"/);

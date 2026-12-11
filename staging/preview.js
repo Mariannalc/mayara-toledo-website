@@ -1,9 +1,21 @@
 (() => {
   const english = document.documentElement.lang === 'en-GB';
-  if (english && ['/en', '/en.html'].includes(location.pathname)) {
+  const legacyRoutes = english ? {
+    about: '/en/about',
+    faq: '/en/faq',
+  } : {
+    faq: '/perguntas-frequentes',
+    resultados: '/depoimentos',
+    mentoria: '/#elegancia-sem-frescura',
+  };
+  const homePaths = english ? ['/en', '/en.html'] : ['/', '/index.html'];
+  if (homePaths.includes(location.pathname)) {
     const redirectLegacySection = () => {
       const section = location.hash.slice(1);
-      if (['about', 'faq'].includes(section)) location.replace('/en/' + section + location.search);
+      if (!Object.hasOwn(legacyRoutes, section)) return;
+      const [route, hash] = legacyRoutes[section].split('#');
+      const destination = route + location.search + (hash ? '#' + hash : '');
+      if (destination !== location.pathname + location.search + location.hash) location.replace(destination);
     };
     redirectLegacySection();
     window.addEventListener('hashchange', redirectLegacySection);
