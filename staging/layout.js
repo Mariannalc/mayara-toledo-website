@@ -8,7 +8,7 @@ const paragraphs = lines => lines.map(line => `<p>${escape(line)}</p>`).join('')
 const link = (href, label, className = '') => `<a class="${className}" href="${href}">${escape(label)}</a>`;
 const button = label => `<button class="cta" type="submit">${escape(label)}</button>`;
 const disclosure = (title, content) => `<details><summary>${escape(title)}</summary><div>${content}</div></details>`;
-const section = (title, content, id) => `<section${id ? ` id="${id}"` : ''}><h2>${escape(title)}</h2>${content}</section>`;
+const section = (title, content, attributes = '') => `<section${attributes}><h2>${escape(title)}</h2>${content}</section>`;
 const image = (file, alt, hero = false) => `<img src="/${encodeURIComponent(file)}" alt="${escape(alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
 const splitCta = line => line.replace(/^CTA: /, '').split(' | ').map(item => item.replace(/^(Secondary|Secundário): /, ''));
 const action = (event, label, destination = '') => `<button class="cta" type="button" data-action="${event}"${destination ? ` data-destination="${escape(destination)}"` : ''}>${escape(label)}</button>`;
@@ -130,8 +130,9 @@ ${font}
   const seo = line => sourceLine(line).split(/\n/i).map(text => text.replace(/^(title|meta): /i, ''));
   const serviceCards = lines(mark.hero + 4).map((entry, index) => {
     const [need, name] = entry.split(' → ');
-    const legacyId = en && index === 1 ? ' id="personal-styling"' : en && index === 2 ? ' id="colour-analysis"' : '';
-    return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}"><span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></a></li>`;
+    const legacyId = index === 1 ? (en ? ' id="personal-styling"' : ' id="rediscover"') : en && index === 2 ? ' id="colour-analysis"' : '';
+    const visual = index === 1 ? `<div class="service-portrait">${image('mayara-en-34.jpg', '')}</div>` : '';
+    return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}" data-reveal><div class="service-label"><span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></div>${visual}</a></li>`;
   }).join('');
   const accordions = (blocks, answers = {}) => {
     const entries = [];
@@ -140,7 +141,7 @@ ${font}
     }
     return entries.join('');
   };
-  const closing = level => `<h${level}>${escape(closeTitle)}</h${level}><div class="actions">${link(home + '#services', explore, 'cta')}${enquiry(contact)}</div>`;
+  const closing = level => `<h${level}${level === 2 ? ' data-reveal' : ''}>${escape(closeTitle)}</h${level}><div class="actions" data-reveal>${link(home + '#services', explore, 'cta')}${enquiry(contact)}</div>`;
   const faq = range(mark.faq[0] + 1, mark.faq[1]);
   const faqTitle = sourceLine(mark.faq[0]);
   const faqAnswers = en ? {} : {
@@ -193,7 +194,7 @@ ${font}
     } else if (slot === 'occasion' || slot === 'identity') cta = enquiry(label, name);
     else cta = serviceDialog(slot, label);
     const ebookNotice = slot === 'ebook' ? paragraphs([en ? 'Language and final price on Hotmart to be confirmed.' : 'Idioma e preço final na Hotmart a confirmar.']) : '';
-    return { name, description: intro[0], html: `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}<div class="disclosures">${accordions(copy)}</div><p class="price">${escape(price)}</p>${ebookNotice}${cta}` };
+    return { name, description: intro[0], html: `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}<div class="disclosures">${accordions(copy)}</div><p class="price" data-reveal>${escape(price)}</p>${ebookNotice}${cta}` };
   }
 
   const [homeTitle, homeDescription] = seo(mark.seo);
@@ -201,63 +202,65 @@ ${font}
   const heroHeading = escape(headline).replace(en ? /you are today\.$/ : /você é hoje\.$/, '<em>$&</em>');
   const heroPortrait = en ? 'mayara-en-25.jpg' : 'mayara-hero-new4-opt.jpg';
   const heroCaption = en ? 'Mayara Toledo · Image Consultant' : 'Mayara Toledo · Consultora de imagem';
+  const ribbonLabels = ['Sage', 'Powder Blue', 'Blush', 'Champagne', 'Camel', 'Burgundy'];
+  const ribbon = en ? ribbonLabels.map(label => `<span class="palette-band"><span>${label}</span></span>`).join('') : '';
   const homeBody = `<section class="hero" id="top"><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${heroHeading}</h1>
     <div class="hero-divider" aria-hidden="true"></div>${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
     <div class="hero-image">${image(heroPortrait, altPortrait, true)}<span class="hero-caption">${heroCaption}</span></div></section>
-    <div class="palette-ribbon" aria-hidden="true"></div>
-    ${section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)))}
-    <section id="services" class="tinted"><span id="servicos"></span><h2>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
+    <div class="palette-ribbon" aria-hidden="true">${ribbon}</div>
+    ${section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)), ' data-reveal')}
+    <section id="services" class="tinted services-hub"><span id="servicos"></span><h2 data-reveal>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
     ${en ? '' : (() => {
       const [name, descriptor, cta] = lines(133);
-      return `<section class="tinted"><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</section>
-        <section id="elegancia-sem-frescura" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
+      return `<section class="tinted esf-summary" data-reveal><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</section>
+        <section id="elegancia-sem-frescura" class="esf-offer" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
     })()}
     <section class="closing" id="${en ? 'contact' : 'agendamento'}">${closing(2)}${link(urls[8], labels[4], 'secondary')}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;
   const chapters = history.slice(0, -2).filter((_, index) => index % 2 === 0).map((title, index) =>
-    `<li><span class="timeline-index" aria-hidden="true">${index + 1}</span>${section(title, paragraphs(history[index * 2 + 1].split('\n')))}</li>`
+    `<li><span class="timeline-index" aria-hidden="true">${index + 1}</span>${section(title, paragraphs(history[index * 2 + 1].split('\n')), ' data-reveal')}</li>`
   ).join('');
   const [closingTitle, closingCopy] = history.slice(-2);
   const closingLines = closingCopy.split('\n');
   const [find, talk] = splitCta(closingLines.pop());
-  const storyClosing = section(closingTitle, paragraphs(closingLines) + `<div class="actions">${link(home + '#services', find, 'cta')}${enquiry(talk)}</div>`);
-  pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro about-intro"><div><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs(en ? [aboutIntro] : [aboutIntro, bioIntro])}</div>${image(portrait, altPortrait, true)}</section>
+  const storyClosing = section(closingTitle, paragraphs(closingLines) + `<div class="actions">${link(home + '#services', find, 'cta')}${enquiry(talk)}</div>`, ' class="story-closing" data-reveal');
+  pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro about-intro"><div class="about-portrait">${image(portrait, altPortrait, true)}</div><div class="about-copy" data-reveal><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs(en ? [aboutIntro] : [aboutIntro, bioIntro])}</div></section>
     <div class="about-history"><ol class="about-timeline" role="list">${chapters}</ol></div>${storyClosing}`));
   mark.services.forEach((start, index) => {
     const offer = renderOffer(start, (mark.services[index + 1] || (en ? 111 : 112)) - 1, 1, serviceSlots[index]);
     const images = [null, 'mayara-en-34.jpg', null, null, 'mayara-en-44.jpg'];
-    const visual = images[index] ? image(images[index], index === 4
+    const visual = images[index] ? `<div class="offer-portrait" data-reveal">${image(images[index], index === 4
       ? (en ? 'Mayara Toledo holding colour analysis drapes' : 'Mayara Toledo com tecidos de análise de coloração')
-      : altPortrait) : '';
+      : altPortrait)}</div>` : '';
     pages.push(page(index + 2, offer.name + ' | Mayara Toledo', offer.description,
       `<section class="intro offer ${index === 0 ? 'looks-intro' : visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
-      <section class="related tinted"><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
+      <section class="related tinted" data-reveal><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
   });
   const testimonialPattern = en
     ? /<blockquote>([^<]+)<\/blockquote>\s*<cite>([^<]+)<\/cite>/g
     : /<p class="depo-quote">([^<]+)<\/p>\s*<span class="depo-author">([^<]+)<\/span>/g;
   const testimonials = Array.from(baseline.matchAll(testimonialPattern),
-    ([, quote, cite]) => `<figure><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`).join('');
+    ([, quote, cite]) => `<figure data-reveal><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`).join('');
   const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
   const testimonialLabel = en ? labels[3] : 'Resultados e Depoimentos';
   const benefits = en ? '' : `<ul class="benefits-list">${Array.from(baseline.matchAll(/<p class="result-col-text">([^<]+)<\/p>/g),
-    ([, result]) => `<li>${result}</li>`).join('')}</ul>`;
+    ([, result]) => `<li><div data-reveal>${result}</div></li>`).join('')}</ul>`;
   const testimonialNote = en ? `<p>${baseline.match(/<p class="testi-note reveal">([^<]+)<\/p>/)[1]}</p>` : '';
   pages.push(page(7, labels[3] + ' | Mayara Toledo', testimonialHeading,
-    `<section class="intro" id="${en ? 'testimonials' : 'resultados'}">
-    <div class="results-heading"><div><p class="eyebrow">${testimonialLabel}</p><h1>${testimonialHeading}</h1></div>${benefits}</div>
+    `<section class="results-band" id="${en ? 'testimonials' : 'resultados'}">
+    <div class="results-heading"><div data-reveal><p class="eyebrow">${testimonialLabel}</p><h1>${testimonialHeading}</h1></div>${benefits}</div>
     <div class="quotes">${testimonials}</div>${testimonialNote}</section>
     <section class="closing">${closing(2)}</section>`));
-  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro closing">${closing(1)}</section>`));
+  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel"><div class="contact-inner" data-reveal>${closing(1)}</div></section>`));
   mark.legal.forEach(([start, end], index) => {
     const [title, ...body] = range(start, end);
     const digital = index === 1 ? `<h2>${escape(sourceLine(mark.digital))}</h2>${paragraphs([sourceLine(mark.digital + 1)])}` : '';
     pages.push(page(index + 9, title + ' | Mayara Toledo', title, `<section class="intro legal"><h1>${escape(title)}</h1>
       ${paragraphs(body)}${digital}</section>`));
   });
-  pages.push(page(13, faqTitle + ' | Mayara Toledo', faqTitle, `<section class="intro"><h1>${escape(faqTitle)}</h1>${accordions(faq, faqAnswers)}</section>`));
+  pages.push(page(13, faqTitle + ' | Mayara Toledo', faqTitle, `<section class="intro faq-panel"><div class="faq-inner"><h1>${escape(faqTitle)}</h1>${accordions(faq, faqAnswers)}</div></section>`));
   return pages;
 }
 

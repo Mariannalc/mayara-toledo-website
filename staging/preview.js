@@ -60,15 +60,27 @@
     observer.observe(esf);
   }
 
-  if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    const entrance = new IntersectionObserver(entries => {
+  document.documentElement.classList.add('has-preview-js');
+  const header = document.querySelector('.top');
+  const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 60);
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+
+  if ('IntersectionObserver' in window) {
+    const observeEntrance = (threshold, rootMargin) => new IntersectionObserver((entries, observer) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('editorial-enter');
-        entrance.unobserve(entry.target);
+        if (!entry.isIntersecting || entry.intersectionRatio < threshold) continue;
+        if (!entry.target.matches(':focus-within')) entry.target.classList.add('editorial-enter');
+        observer.unobserve(entry.target);
       }
+    }, { threshold, rootMargin });
+    const rootMargin = english ? '0px' : '0px 0px -40px';
+    const usualEntrance = observeEntrance(.12, rootMargin);
+    const tallEntrance = observeEntrance(0, rootMargin);
+    const entranceFor = target => target.offsetHeight > window.innerHeight / 2 ? tallEntrance : usualEntrance;
+    document.querySelectorAll('[data-reveal]').forEach(element => {
+      if (element.getBoundingClientRect().top >= window.innerHeight) entranceFor(element).observe(element);
     });
-    document.querySelectorAll('.service-list, .quotes').forEach(element => entrance.observe(element));
   }
 
   function updateChoice(value) {

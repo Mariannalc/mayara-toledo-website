@@ -38,7 +38,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   test('experience order, PT-only ESF, approved removal and same-page Capsule options', () => {
     const pt = read('public/index.html');
     const en = read('public/en.html');
-    expect(pt.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li>/g)).toHaveLength(6);
+    expect(pt.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li\b/g)).toHaveLength(6);
     expect(en.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li\b/g)).toHaveLength(5);
     expect(en).not.toMatch(/Elegância sem Frescura|complimentary introductory chat/i);
     expect(pt).toContain('id="elegancia-sem-frescura"');
@@ -225,13 +225,37 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     }
   });
 
-  test('AC-407: secondary lists are visible in HTML and motion is opt-in', () => {
+  test('AC-419-1: the authorized editorial layouts retain the established content slots', () => {
+    for (const prefix of ['', 'en-']) {
+      const about = read(prefix ? 'en-about.html' : 'sobre-mim.html');
+      expect(about).toMatch(/<div class="about-portrait"><img[^>]+><\/div><div class="about-copy" data-reveal>/);
+      const home = read(prefix ? 'en.html' : 'index.html');
+      expect(home.match(/class="service-portrait"/g)).toHaveLength(1);
+      expect(home).toMatch(/id="(?:personal-styling|rediscover)"[^]*?service-portrait[^]*?mayara-en-34/);
+      expect(home).not.toContain('mayara-en-44.jpg');
+      expect(read(prefix ? 'en-contact.html' : 'contato.html')).toContain('contact-panel');
+    }
+  });
+
+  test('AC-419-2: scroll motion is progressive and FAQs preserve native disclosures', () => {
     const css = read('preview.css');
-    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.editorial-enter \{ animation:/);
-    expect(read('index.html')).toContain('<ol class="service-list">');
-    expect(read('depoimentos.html')).toContain('<div class="quotes">');
-    expect(read('sobre-mim.html')).not.toContain('editorial-enter');
-    expect(read('preview.js')).toContain("document.querySelectorAll('.service-list, .quotes')");
+    const script = read('preview.js');
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\s*\{/);
+    expect(css).toContain('650ms');
+    expect(css).toContain('700ms');
+    expect(script).toContain('window.scrollY > 60');
+    expect(script).toContain('threshold, rootMargin');
+    for (const file of ['sobre-mim.html', 'depoimentos.html', 'en-contact.html']) {
+      const html = read(file);
+      expect(html).toContain('data-reveal');
+      expect(html).not.toContain('editorial-enter');
+    }
+    for (const file of ['perguntas-frequentes.html', 'en-faq.html']) {
+      const html = read(file);
+      expect(html).toContain('faq-panel');
+      expect(html).toContain('<details><summary>');
+      expect(html).not.toContain('data-reveal');
+    }
   });
 
 });
