@@ -111,7 +111,7 @@ main:has(> .hero) { padding-top: 0; }
 .hero-copy p { margin: 0; max-width: 48ch; }
 .hero-copy p:not(.eyebrow) { font-size: 1.05rem; }
 .hero-divider { width: 56px; height: 2px; background: var(--gold); }
-.hero-image { position: relative; overflow: hidden; min-height: 100%; aspect-ratio: 1068 / 1600; }
+.hero-image { position: relative; overflow: hidden; width: 100%; min-height: 100%; aspect-ratio: 1068 / 1600; }
 .hero-image img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: var(--hero-position); }
 .hero-image::after {
   content: ''; position: absolute; inset: 5.5rem 2.2rem 2.2rem -1px;

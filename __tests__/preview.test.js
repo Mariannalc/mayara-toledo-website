@@ -93,6 +93,8 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   test('AC-6: PT and EN share the editorial hero while retaining their portraits', () => {
     expect(read("preview.css")).toMatch(/\[data-palette=en\] \{[^}]*--hero-position: 50% 0%/);
     expect(read("preview.css")).toMatch(/:root \{[^}]*--hero-position: 50% 35%/);
+    expect(read("preview.css")).toMatch(/\.hero-image \{[^}]*width: 100%/);
+
 
     for (const [file, portrait] of [['index.html', 'mayara-hero-new4-opt.jpg'], ['en.html', 'mayara-en-25.jpg']]) {
       const hero = read(file).match(/<section class="hero"[^>]*>([\s\S]+?)<\/section>/)[1];
