@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const os = require('node:os');
 const path = require('node:path');
 const { buildPreview } = require('../staging/build');
@@ -49,7 +50,6 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(faq).toContain('for a complimentary introductory chat.');
     const closing = read('public/en-testimonials.html');
     expect(closing).toContain('Your next step starts with you.');
-    expect(closing).not.toContain('<blockquote>');
   });
 });
 
@@ -72,7 +72,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
       expect(html).toMatch(/<nav id="navigation"[^>]*>.*href="\/en\/about".*href="\/en\/faq"/);
     }
     expect(home).not.toMatch(/id="(?:about|faq)"/);
-    for (const anchor of ['top', 'services', 'personal-styling', 'colour-analysis', 'testimonials', 'contact']) {
+    for (const anchor of ['top', 'services', 'personal-styling', 'colour-analysis', 'contact']) {
       expect(home).toContain(`id="${anchor}"`);
     }
     expect(about).toContain('href="/sobre-mim"');
@@ -118,7 +118,6 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(read('contato.html')).toContain('data-destination="https://wa.me/447300462457"');
     expect(read('perguntas-frequentes.html')).toContain('href="/cancelamento-e-reembolso">Política de Cancelamento e Reembolso</a>');
     expect(read('looks-com-intencao.html')).toContain('Idioma e preço final na Hotmart a confirmar.');
-    expect(read('depoimentos.html')).not.toContain('<blockquote>');
   });
 
   test('AC-7: the alternative ESF state has one enrolment CTA and no waiting list', () => {
@@ -132,6 +131,32 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     } finally {
       fs.rmSync(alternate, { recursive: true, force: true });
     }
+  });
+
+  test('AC-8: testimonials preserve the six official texts and attributions in order', () => {
+    const verified = [
+      ['depoimentos.html', [
+        '03c9df89f34739ade1bd8258d8cdcc179572400d8899b3a9957ef52dda9c5a4d',
+        '28ac75c8d251bafc79d04d09b375c419257ab2d1bb76bce731a644efc8b3dbce',
+        '224c32a905c760574cfca19d3fdd8bad9ab4f8900dc112dcb8b2b547ab961971',
+      ], ['Ana C. · São Paulo', 'Fernanda M. · Londres', 'Juliana B. · Manchester']],
+      ['en-testimonials.html', [
+        '2bfdb540d5917ed4410cb31bcd058c80523fc1f62bd4de19086f7549939724bf',
+        'da217b193a08d35a585401cd725eff5f2cd0381b40f1fda77cb28a22d70b2eed',
+        '5b24695eed3d4cc572f33bb9865693aded510c9d68bfc0b206377c36d3450bc8',
+      ], Array(3).fill('Elegância sem Frescura course participant')],
+    ];
+    for (const [file, hashes, attributions] of verified) {
+      const html = read(file);
+      expect(Array.from(html.matchAll(/<blockquote>([^<]+)<\/blockquote>/g), ([, quote]) =>
+        createHash('sha256').update(quote.trim().replace(/\s+/g, ' ')).digest('hex')
+      )).toEqual(hashes);
+      expect(Array.from(html.matchAll(/<figcaption>([^<]+)<\/figcaption>/g), ([, cite]) => cite)).toEqual(attributions);
+    }
+    expect(read('en-testimonials.html')).toContain('Testimonials translated from Portuguese.');
+    expect(read('depoimentos.html')).toContain('O que você vai levar dessa jornada');
+    expect(read('en.html')).not.toContain('<blockquote>');
+    expect(read('index.html')).not.toContain('<blockquote>');
   });
 
   test('AC-4: the English footer groups approved routes and keeps consent and contact simulation', () => {

@@ -109,7 +109,8 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
     <div class="actions">${cookieLabels.map((label, i) => `<button type="button" data-consent="${['granted', 'denied', 'customise'][i]}">${label}</button>`).join('')}</div>
     <form id="consent-options" hidden><label><input type="checkbox" name="analytics"> Analytics</label> ${button(en ? 'Save choices' : 'Salvar escolhas')}</form></aside>`;
   const status = '<div class="simulation-status" role="status"></div>';
-  const font = fs.readFileSync(path.join(root, en ? 'en.html' : 'index.html'), 'utf8').match(/<link href="https:\/\/fonts\.googleapis\.com[^\n]+/)[0];
+  const baseline = fs.readFileSync(path.join(root, en ? 'en.html' : 'index.html'), 'utf8');
+  const font = baseline.match(/<link href="https:\/\/fonts\.googleapis\.com[^\n]+/)[0];
   const palette = en ? 'en' : 'pt';
   const slug = route => route === '/' ? 'index' : route.slice(1).replaceAll('/', '-');
   const page = (index, title, description, body, service = '') => {
@@ -211,7 +212,7 @@ ${font}
       return `<section class="tinted"><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</section>
         <section id="elegancia-sem-frescura" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
     })()}
-    <section class="closing" id="${en ? 'contact' : 'agendamento'}">${en ? '<span id="testimonials"></span>' : ''}${closing(2)}${link(urls[8], labels[4], 'secondary')}</section>`;
+    <section class="closing" id="${en ? 'contact' : 'agendamento'}">${closing(2)}${link(urls[8], labels[4], 'secondary')}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;
@@ -235,8 +236,21 @@ ${font}
       `<section class="intro offer ${visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
       <section class="related tinted"><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
   });
-  pages.push(page(7, labels[3] + ' | Mayara Toledo', closeTitle,
-    `<section class="intro closing" id="testimonials">${closing(1)}</section>`));
+  const testimonialPattern = en
+    ? /<blockquote>([^<]+)<\/blockquote>\s*<cite>([^<]+)<\/cite>/g
+    : /<p class="depo-quote">([^<]+)<\/p>\s*<span class="depo-author">([^<]+)<\/span>/g;
+  const testimonials = Array.from(baseline.matchAll(testimonialPattern),
+    ([, quote, cite]) => `<figure><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`).join('');
+  const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
+  const testimonialLabel = en ? labels[3] : 'Resultados e Depoimentos';
+  const testimonialContext = en
+    ? `<p>${baseline.match(/<p class="testi-note reveal">([^<]+)<\/p>/)[1]}</p>`
+    : `<ul>${Array.from(baseline.matchAll(/<p class="result-col-text">([^<]+)<\/p>/g),
+      ([, result]) => `<li>${result}</li>`).join('')}</ul>`;
+  pages.push(page(7, labels[3] + ' | Mayara Toledo', testimonialHeading,
+    `<section class="intro" id="${en ? 'testimonials' : 'resultados'}"><p class="eyebrow">${testimonialLabel}</p><h1>${testimonialHeading}</h1>
+    <div class="quotes">${testimonials}</div>${testimonialContext}</section>
+    <section class="closing">${closing(2)}</section>`));
   pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro closing">${closing(1)}</section>`));
   mark.legal.forEach(([start, end], index) => {
     const [title, ...body] = range(start, end);

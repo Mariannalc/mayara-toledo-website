@@ -3,11 +3,12 @@
   const legacyRoutes = english ? {
     about: '/en/about',
     faq: '/en/faq',
+    testimonials: '/en/testimonials#testimonials',
   } : {
     faq: '/perguntas-frequentes',
     'quem-sou': '/sobre-mim',
     depoimentos: '/depoimentos',
-    resultados: '/depoimentos',
+    resultados: '/depoimentos#resultados',
     mentoria: '/#elegancia-sem-frescura',
   };
   const homePaths = english ? ['/en', '/en.html'] : ['/', '/index.html'];
