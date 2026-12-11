@@ -196,7 +196,10 @@ ${font}
     const ebookNotice = slot === 'ebook' ? paragraphs([en ? 'Language and final price on Hotmart to be confirmed.' : 'Idioma e preço final na Hotmart a confirmar.']) : '';
     const heading = `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}`;
     const disclosures = `<div class="disclosures">${accordions(copy)}</div>`;
-    const investment = `<p class="price" data-reveal>${escape(price)}</p>${ebookNotice}${cta}`;
+    const priceCopy = !en && slot === 'esf'
+      ? price.split(/(?<=\.)\s+/).map(sentence => `<span>${escape(sentence)}</span>`).join(' ')
+      : escape(price);
+    const investment = `<p class="price" data-reveal>${priceCopy}</p>${ebookNotice}${cta}`;
     const html = slot === 'esf'
       ? `<div class="esf-editorial"><div data-reveal>${heading}</div><div class="esf-detail-panel">${disclosures}<div class="esf-investment">${investment}</div></div></div>`
       : heading + disclosures + investment;
@@ -261,7 +264,7 @@ ${font}
     <div class="results-heading"><div data-reveal><p class="eyebrow">${testimonialLabel}</p><h1>${testimonialHeading}</h1></div>${benefits}</div>
     <div class="quotes">${testimonials}</div>${testimonialNote}</section>
     <section class="closing">${closing(2)}</section>`));
-  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel home-highlight"><div class="contact-inner" data-reveal>${closing(1)}</div>${highlightPortrait}</section>`));
+  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel"><div class="contact-inner" data-reveal><div>${closing(1)}</div>${highlightPortrait}</div></section>`));
   mark.legal.forEach(([start, end], index) => {
     const [title, ...body] = range(start, end);
     const digital = index === 1 ? `<h2>${escape(sourceLine(mark.digital))}</h2>${paragraphs([sourceLine(mark.digital + 1)])}` : '';

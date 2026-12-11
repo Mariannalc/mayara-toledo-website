@@ -328,6 +328,9 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
   border-block-start: 1px solid var(--gold);
 }
 .esf-investment .price { margin-block-start: 0; color: var(--cream); font: 500 clamp(1.65rem, 2.5vw, 2.5rem)/1.12 var(--serif); }
+[data-palette=pt] .esf-investment { padding-inline: 1rem; }
+[data-palette=pt] .esf-investment .price { font-size: calc(clamp(1.65rem, 2.5vw, 2.5rem) * .7); }
+[data-palette=pt] .esf-investment .price span { display: block; }
 .esf-investment .cta { border-color: var(--gold); }
 .esf-investment :focus-visible { outline-color: var(--gold); }
 [data-palette=en] .palette-ribbon { display: flex; height: 130px; background: none; }
@@ -396,8 +399,34 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
 }
 .faq-inner details[open] summary::after { background-size: 100% 1px, 1px 0; }
 .contact-panel { background: var(--sand); }
-.contact-inner { max-width: 54rem; padding: clamp(1.5rem, 4vw, 4rem); border: 1px solid var(--gold); background: var(--cream); }
-.contact-inner h1 { max-width: 19ch; }
+.contact-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(36%, 390px));
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.5rem, 4vw, 4rem);
+  border: 1px solid var(--gold);
+  background: var(--cream);
+}
+.contact-inner h1 {
+  max-width: 19ch;
+  font-size: calc(clamp(3rem, 6.2vw, 6rem) * .9);
+  overflow-wrap: anywhere;
+}
+.contact-inner .offer-portrait { box-shadow: .5rem .5rem var(--sand); }
+@media (min-width: 1360px) {
+  .contact-inner::before {
+    content: '';
+    position: absolute;
+    inset: 16% auto 16% 1.25rem;
+    width: .5rem;
+    background: linear-gradient(var(--rose) 25%, var(--gold) 25% 50%, var(--sand) 50% 75%, var(--wine) 75%);
+  }
+}
+@media (max-width: 900px) {
+  .contact-inner { grid-template-columns: minmax(0, 1fr); }
+}
 [data-palette=pt] .editorial-footer { background: var(--ink); color: var(--cream); }
 [data-palette=pt] .editorial-footer :is(.signature, small, .footer-social button, #manage-cookies) { color: var(--cream); }
 [data-palette=pt] .editorial-footer :is(h2, .footer-social a) { color: #e6c98d; }
@@ -432,6 +461,8 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
   .about-portrait { width: min(100%, 420px); }
   .about-portrait img { max-height: 48vh; }
   .service-list a:has(.service-portrait), .esf-editorial, .home-highlight { grid-template-columns: minmax(0, 1fr); }
+  [data-palette=pt] .esf-detail-panel { padding-inline: .75rem; }
+  [data-palette=pt] .esf-investment { padding-inline: .5rem; }
   .service-portrait img, .offer-portrait img { max-height: 46vh; }
 }
 @media (prefers-reduced-motion: no-preference) {

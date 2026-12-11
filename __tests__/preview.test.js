@@ -42,7 +42,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(en.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li\b/g)).toHaveLength(5);
     expect(en).not.toMatch(/Elegância sem Frescura|complimentary introductory chat/i);
     expect(pt).toContain('id="elegancia-sem-frescura"');
-    expect(pt).toContain('Investimento regular: R$ 697,00. Inscrições somente durante lançamentos.');
+    expect(pt).toContain('<span>Investimento regular: R$ 697,00.</span> <span>Inscrições somente durante lançamentos.</span>');
     expect(read('public/en-wardrobe-capsule-with-intention.html')).toContain('Essential £99 • Plus £149');
     expect(read('public/capsula-com-intencao.html')).toContain('Essencial R$ 497,00 • Plus R$ 747,00');
     const faq = read('public/en-faq.html');
@@ -293,10 +293,11 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     ['AC-444', 'en-contact.html', '/en#services', 'Mayara Toledo, personal stylist'],
   ])('%s: dedicated Contact places the localized portrait after both actions', (id, file, services, alt) => {
     const contact = read(file);
-    const panel = contact.match(/<section class="intro contact-panel home-highlight">([\s\S]*?)<\/section>/);
+    const panel = contact.match(/<section class="intro contact-panel">([\s\S]*?)<\/section>/);
     expect(panel).not.toBeNull();
+    expect(panel[1]).toMatch(/^<div class="contact-inner" data-reveal><div><h1>/);
     expect(panel[1]).toContain('href="' + services + '"');
-    expect(panel[1]).toMatch(/<h1>[^]*?<div class="actions" data-reveal>[^]*?data-action="contact_click"[^]*?<\/button><\/div><\/div><div class="offer-portrait" data-reveal><img[^>]+><\/div>$/);
+    expect(panel[1]).toMatch(/<h1>[^]*?<div class="actions" data-reveal>[^]*?data-action="contact_click"[^]*?<\/button><\/div><\/div><div class="offer-portrait" data-reveal><img[^>]+><\/div><\/div>$/);
     expect(panel[1]).toContain('<img src="/mayara-en-34.jpg" alt="' + alt + '"');
   });
 
