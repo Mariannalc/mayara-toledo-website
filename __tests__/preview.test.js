@@ -90,6 +90,16 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(read('en-looks-with-intention.html')).toContain('aria-live="polite">£14.99');
   });
 
+  test('AC-6: PT and EN share the editorial hero while retaining their portraits', () => {
+    for (const [file, portrait] of [['index.html', 'mayara-hero-new4-opt.jpg'], ['en.html', 'mayara-en-25.jpg']]) {
+      const hero = read(file).match(/<section class="hero"[^>]*>([\s\S]+?)<\/section>/)[1];
+      expect(hero).toContain('class="hero-copy"');
+      expect(hero).toContain('class="hero-divider"');
+      expect(hero).toContain(`<div class="hero-image"><img src="/${portrait}"`);
+      expect(hero).toContain('class="hero-caption"');
+    }
+  });
+
   test('AC-4: the English footer groups approved routes and keeps consent and contact simulation', () => {
     const footer = read('en.html').match(/<footer[^>]*>([\s\S]+?)<\/footer>/)[1];
     expect(footer).toContain('class="brand" href="/en">Mayara Toledo');
@@ -107,7 +117,10 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(footer).toContain('id="manage-cookies"');
     expect(footer).toContain('© 2026 Mayara Toledo');
     expect(footer).not.toMatch(/href="\/en\/(privacy|terms|cancellation-and-refunds|cookies)"/);
-    expect(read('index.html')).not.toContain('editorial-footer');
+    const pt = read('index.html');
+    expect(pt).toContain('class="editorial-footer"');
+    expect(pt.match(/<footer[^>]*>([\s\S]+?)<\/footer>/)[1].match(/<ul>/g)).toHaveLength(2);
+    expect(pt).toContain('© 2026 Mayara Toledo');
   });
 
 });

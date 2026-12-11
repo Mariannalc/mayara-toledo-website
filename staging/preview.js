@@ -5,6 +5,8 @@
     faq: '/en/faq',
   } : {
     faq: '/perguntas-frequentes',
+    'quem-sou': '/sobre-mim',
+    depoimentos: '/depoimentos',
     resultados: '/depoimentos',
     mentoria: '/#elegancia-sem-frescura',
   };

@@ -51,9 +51,9 @@ function renderLocale(locale, source, root) {
   const heroCtas = splitCta(heroContent.pop());
   const heroParagraphs = heroContent.filter(line => line.trim() && (!en || line !== 'A complimentary introductory chat.'));
   const [closeTitle, closeActions, signature] = lines(mark.close);
-  const [intro, bioCta] = lines(mark.hero + 6);
+  const [bioIntro] = lines(mark.hero + 6);
   const [explore, contact] = splitCta(closeActions);
-  const altPortrait = 'Mayara Toledo, personal stylist';
+  const altPortrait = en ? 'Mayara Toledo, personal stylist' : 'Mayara Toledo, consultora de imagem';
   const portrait = en ? 'mayara-en-17.jpg' : 'Mayara Toledo-35-opt.jpg';
   const legalNames = mark.legal.map(([start]) => sourceLine(start));
   const serviceNames = mark.services.map(sourceLine);
@@ -80,20 +80,21 @@ function renderLocale(locale, source, root) {
   </div>`;
   const manageCookies = `<button type="button" id="manage-cookies">${labels[6]}</button>`;
   const footerGroup = (title, links) => `<div><h2>${title}</h2><ul>${links.map(item => `<li>${item}</li>`).join('')}</ul></div>`;
-  const footer = en ? `<footer class="editorial-footer">
+  const footer = `<footer class="editorial-footer">
     <div class="footer-grid">
-      <div>${link(home, 'Mayara Toledo', 'brand')}<p class="signature">${escape(signature)}</p></div>
+      <div>${link(home, 'Mayara Toledo', 'brand')}<p class="signature">${escape(signature)}</p>${en ? '' : '<p>Chesterfield, UK · Atendimento online internacional</p>'}</div>
       ${footerGroup('Explore', [link(urls[1], labels[1]), link(home + '#services', labels[2]), link(urls[7], labels[3]), link(urls[13], 'FAQ'), link(urls[8], labels[4])])}
-      ${footerGroup('Experiences', serviceNames.map((name, i) => link(urls[i + 2], name)))}
+      ${footerGroup(en ? 'Experiences' : 'Experiências', [
+        ...serviceNames.map((name, i) => link(urls[i + 2], name)),
+        ...(en ? [] : [link('/#elegancia-sem-frescura', sourceLine(mark.esf))]),
+      ])}
     </div>
     <div class="footer-base">
       <div class="footer-links">${social}${manageCookies}</div>
+      ${en ? '' : `<div class="footer-links">${legalNames.map((name, index) => link(urls[index + 9], name)).join('')}</div>`}
       <small>© 2026 Mayara Toledo</small>
     </div>
-  </footer>` : `<footer><p class="signature">${escape(signature)}</p><p>Chesterfield, UK · ${en ? 'Online consultations' : 'Atendimento online internacional'}</p>
-    <div class="footer-base"><div class="footer-links">${social}${link(urls[1], labels[1])}${link(urls[13], 'FAQ')}
-    ${legalNames.map((name, index) => link(urls[index + 9], name)).join('')}
-    ${manageCookies}</div></div></footer>`;
+  </footer>`;
   const consent = `<aside id="consent" aria-labelledby="consent-heading" hidden><h2 id="consent-heading">${labels[6]}</h2>
     ${paragraphs([cookieCopy])}${link(urls[12], legalNames[3])}
     <div class="actions">${cookieLabels.map((label, i) => `<button type="button" data-consent="${['granted', 'denied', 'customise'][i]}">${label}</button>`).join('')}</div>
@@ -181,21 +182,20 @@ ${font}
 
   const [homeTitle, homeDescription] = seo(mark.seo);
   const [aboutTitle, aboutDescription] = seo(mark.seo + 1);
-  const heroHeading = en ? escape(headline).replace(/you are today\.$/, '<em>you are today.</em>') : escape(headline);
-  const heroImage = en ? `<div class="hero-image">${image('mayara-en-25.jpg', altPortrait, true)}<span class="hero-caption">Mayara Toledo · Image Consultant</span></div>` : image('mayara-hero-new4-opt.jpg', altPortrait, true);
-  const homeBody = `<section class="hero"${en ? ' id="top"' : ''}><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${heroHeading}</h1>
-    ${en ? '<div class="hero-divider" aria-hidden="true"></div>' : ''}${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
-    ${heroImage}</section>
+  const heroHeading = escape(headline).replace(en ? /you are today\.$/ : /você é hoje\.$/, '<em>$&</em>');
+  const heroPortrait = en ? 'mayara-en-25.jpg' : 'mayara-hero-new4-opt.jpg';
+  const heroCaption = en ? 'Mayara Toledo · Image Consultant' : 'Mayara Toledo · Consultora de imagem';
+  const homeBody = `<section class="hero" id="top"><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${heroHeading}</h1>
+    <div class="hero-divider" aria-hidden="true"></div>${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
+    <div class="hero-image">${image(heroPortrait, altPortrait, true)}<span class="hero-caption">${heroCaption}</span></div></section>
     <div class="palette-ribbon" aria-hidden="true"></div>
     ${section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)))}
     <section id="services" class="tinted"><span id="servicos"></span><h2>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
-    ${en ? '' : `<section id="quem-sou" class="split">${image(portrait, altPortrait)}<div><h2>${escape(labels[1])}</h2>${paragraphs([intro])}${link(urls[1], splitCta(bioCta)[0], 'cta')}</div></section>`}
     ${en ? '' : (() => {
       const [name, descriptor, cta] = lines(133);
       return `<section class="tinted"><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</section>
         <section id="elegancia-sem-frescura" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
     })()}
-    ${en ? '' : `<section id="depoimentos" class="tinted"><h2>${labels[3]}</h2><div class="quotes">${testimonials}</div>${link(urls[7], labels[3], 'secondary')}</section>`}
     <section class="closing" id="${en ? 'contact' : 'agendamento'}">${en ? '<span id="testimonials"></span>' : ''}${closing(2)}${link(urls[8], labels[4], 'secondary')}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
@@ -209,7 +209,7 @@ ${font}
       story += section(history[index], paragraphs(copy) + `<div class="actions">${link(home + '#services', find, 'cta')}${enquiry(talk)}</div>`);
     } else story += section(history[index], paragraphs(copy));
   }
-  pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro"><div><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs([aboutIntro])}</div>${image(portrait, altPortrait, true)}</section>${story}`));
+  pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro"><div><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs(en ? [aboutIntro] : [aboutIntro, bioIntro])}</div>${image(portrait, altPortrait, true)}</section>${story}`));
   mark.services.forEach((start, index) => {
     const offer = renderOffer(start, (mark.services[index + 1] || (en ? 111 : 112)) - 1, 1, serviceSlots[index]);
     const images = [null, 'mayara-en-34.jpg', null, null, 'mayara-en-44.jpg'];
