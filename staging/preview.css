@@ -170,3 +170,34 @@ dialog .choice { display: flex; flex-wrap: wrap; align-items: center; }
   }
   [data-palette=en] .hero .secondary, [data-palette=en] .hero :focus-visible { color: var(--cream); border-color: var(--gold); outline-color: var(--gold); }
 }
+
+.editorial-footer {
+  padding: clamp(1.75rem, 4.5vw, 4rem) max(clamp(1.4rem, 6vw, 6rem), (100vw - 74rem) / 2) 1.5rem;
+  color: var(--wine);
+  background: var(--sand);
+}
+.editorial-footer .brand { display: inline-flex; align-items: center; min-height: 32px; font-size: 1.5rem; }
+.editorial-footer .signature { max-width: 19ch; margin: .6rem 0 0; color: var(--ink); }
+.footer-grid { display: grid; grid-template-columns: 1.2fr .8fr 1fr; gap: 1.5rem clamp(1rem, 5vw, 5rem); }
+.footer-grid h2 {
+  margin: 0 0 .4rem;
+  color: var(--gold-text);
+  font: 600 .78rem/1.4 Jost, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.footer-grid ul { margin: 0; padding: 0; list-style: none; }
+.editorial-footer a {
+  display: inline-flex; align-items: center; min-width: 24px; min-height: 32px; text-decoration: none;
+}
+.editorial-footer a:hover, .editorial-footer button:hover { text-decoration: underline; }
+.footer-base { margin-top: 1.5rem; border-top: 1px solid var(--gold); text-align: center; }
+.footer-base .footer-links { justify-content: center; gap: .5rem 1rem; }
+.footer-base button.cta { font-size: inherit; font-weight: inherit; letter-spacing: normal; }
+.footer-base small { color: var(--ink); }
+
+@media (max-width: 760px) {
+  .footer-grid { grid-template-columns: 1fr; }
+  .footer-base .footer-links { justify-content: flex-start; }
+  .footer-base { text-align: start; }
+}

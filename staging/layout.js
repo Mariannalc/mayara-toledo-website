@@ -66,10 +66,23 @@ function renderLocale(locale, source, root) {
     <div class="navigation"><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="navigation">${labels[2]} <span aria-hidden="true">☰</span></button>
     <nav id="navigation" aria-label="${en ? 'Main navigation' : 'Navegação principal'}">${menu}</nav>
     <a class="language" href="${other[index] || '/#faq'}" lang="${altLang}" hreflang="${altLang}">${labels[5]}</a></div></header>`;
-  const footer = `<footer><p class="signature">${escape(signature)}</p><p>Chesterfield, UK · ${en ? 'Online consultations' : 'Atendimento online internacional'}</p>
-    <div class="footer-links"><a href="https://www.instagram.com/bymayaratoledo/">Instagram</a>${enquiry('WhatsApp')}
+  const instagram = '<a href="https://www.instagram.com/bymayaratoledo/">Instagram</a>';
+  const manageCookies = `<button type="button" id="manage-cookies">${labels[6]}</button>`;
+  const footerGroup = (title, links) => `<div><h2>${title}</h2><ul>${links.map(item => `<li>${item}</li>`).join('')}</ul></div>`;
+  const footer = en ? `<footer class="editorial-footer">
+    <div class="footer-grid">
+      <div>${link(home, 'Mayara Toledo', 'brand')}<p class="signature">${escape(signature)}</p></div>
+      ${footerGroup('Explore', [link(urls[1], labels[1]), link(home + '#services', labels[2]), link(urls[7], labels[3]), link(urls[13], 'FAQ'), link(urls[8], labels[4])])}
+      ${footerGroup('Experiences', serviceNames.map((name, i) => link(urls[i + 2], name)))}
+    </div>
+    <div class="footer-base">
+      <div class="footer-links">${instagram}${enquiry('WhatsApp')}${manageCookies}</div>
+      <small>© 2026 Mayara Toledo</small>
+    </div>
+  </footer>` : `<footer><p class="signature">${escape(signature)}</p><p>Chesterfield, UK · ${en ? 'Online consultations' : 'Atendimento online internacional'}</p>
+    <div class="footer-links">${instagram}${enquiry('WhatsApp')}
     ${legalNames.map((name, index) => link(urls[index + 9], name)).join('')}
-    <button type="button" id="manage-cookies">${labels[6]}</button></div></footer>`;
+    ${manageCookies}</div></footer>`;
   const consent = `<aside id="consent" aria-labelledby="consent-heading" hidden><h2 id="consent-heading">${labels[6]}</h2>
     ${paragraphs([cookieCopy])}${link(urls[12], legalNames[3])}
     <div class="actions">${cookieLabels.map((label, i) => `<button type="button" data-consent="${['granted', 'denied', 'customise'][i]}">${label}</button>`).join('')}</div>

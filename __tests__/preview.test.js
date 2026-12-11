@@ -84,4 +84,19 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(faq).toContain('href="/#faq"');
     expect(read('preview.js')).toMatch(/['"]about['"], ['"]faq['"]/);
   });
+  test('AC-2: the English footer groups approved routes and keeps consent and contact simulation', () => {
+    const footer = read('en.html').match(/<footer[^>]*>([\s\S]+?)<\/footer>/)[1];
+    expect(footer).toContain('class="brand" href="/en">Mayara Toledo');
+    expect(footer.match(/<ul>/g)).toHaveLength(2);
+    for (const route of ['/en/about', '/en#services', '/en/faq', '/en/contact', '/en/identity-with-intention']) {
+      expect(footer).toContain(`href="${route}"`);
+    }
+    expect(footer).toContain('https://www.instagram.com/bymayaratoledo/');
+    expect(footer).toContain('data-action="contact_click"');
+    expect(footer).toContain('id="manage-cookies"');
+    expect(footer).toContain('© 2026 Mayara Toledo');
+    expect(footer).not.toMatch(/href="\/en\/(privacy|terms|cancellation-and-refunds|cookies)"/);
+    expect(read('index.html')).not.toContain('editorial-footer');
+  });
+
 });
