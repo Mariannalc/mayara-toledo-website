@@ -111,21 +111,35 @@
       currency: currency.value === '0' ? 'GBP' : 'BRL',
       ...(plan ? { plan: plan.value === '0' ? 'essential' : 'plus' } : {}),
     } : { service };
+    const updatePrice = () => {
+      form.querySelector('output').value = prices[Number(currency.value) + (plan ? 2 * Number(plan.value) : 0)];
+      if (brl) brl.hidden = currency.value !== '1';
+    };
+    if (!english && currency && service !== 'ebook') {
+      const query = new URLSearchParams(window.location.search);
+      if (query.get('currency') === 'BRL') currency.value = '1';
+      if (plan && query.get('plan') === 'plus') plan.value = '1';
+      updatePrice();
+    }
     trigger.addEventListener('click', () => dialog.showModal());
     dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => trigger.focus());
     if (currency) form.addEventListener('change', event => {
       if (event.target !== currency && event.target !== plan) return;
-      form.querySelector('output').value = prices[Number(currency.value) + (plan ? 2 * Number(plan.value) : 0)];
-      if (brl) brl.hidden = currency.value !== '1';
+      updatePrice();
       track(event.target === currency ? 'currency_selection' : 'plan_selection', selections());
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
       const action = { esf: 'waitlist_click', ebook: 'ebook_click', rediscover: 'booking_click', capsule: 'booking_click' }[service];
-      track(action, selections());
+      const selection = selections();
+      track(action, selection);
       dialog.close();
-      notify();
+      if (form.dataset.brlRoute && selection.currency === 'BRL') {
+        const query = new URLSearchParams({ currency: selection.currency });
+        if (selection.plan) query.set('plan', selection.plan);
+        window.location.assign(form.dataset.brlRoute + '?' + query);
+      } else notify();
     });
   });
 })();

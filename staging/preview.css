@@ -37,6 +37,7 @@ main > section { padding: clamp(2rem, 7vw, 6rem) max(clamp(1.25rem, 6vw, 6rem), 
 .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 0; background: var(--sand); min-height: min(44rem, 85vh); }
 .hero-copy { padding: clamp(1.5rem, 5vw, 6rem); }
 .hero img { height: clamp(32rem, 82vh, 56rem); object-fit: cover; object-position: center 35%; align-self: stretch; }
+[data-palette=en] .hero img { object-position: center top; }
 .palette-ribbon { height: .4rem; background: linear-gradient(to right, var(--wine) 26%, var(--gold) 26% 52%, var(--rose) 52% 76%, var(--sand) 76%); }
 .eyebrow { color: var(--gold-text); font-weight: 600; letter-spacing: .15em; font-size: .8rem; }
 .actions, .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; margin-block: 1rem; }

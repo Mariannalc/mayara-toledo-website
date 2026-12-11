@@ -112,9 +112,10 @@ ${font}
     const capsule = slot === 'capsule';
     const ebook = slot === 'ebook';
     const price = slot === 'rediscover' ? ['£65', 'R$ 297,00'] : ebook ? ['£14.99', 'R$ 99,00'] : ['£99', 'R$ 497,00', '£149', 'R$ 747,00'];
+    const brlRoute = en && !ebook ? other[slot === 'rediscover' ? 3 : 4] : '';
     const options = planLabels.map((plan, i) => `<option value="${i}">${plan}</option>`).join('');
     return `<button type="button" class="cta" data-open="service-dialog">${escape(label)}</button>
-      <dialog id="service-dialog" aria-labelledby="service-dialog-title"><form data-flow="${slot}" data-prices="${JSON.stringify(price).replaceAll('"', '&quot;')}">
+      <dialog id="service-dialog" aria-labelledby="service-dialog-title"><form data-flow="${slot}"${brlRoute ? ` data-brl-route="${brlRoute}"` : ''} data-prices="${JSON.stringify(price).replaceAll('"', '&quot;')}">
       <button type="button" class="dialog-close" data-close aria-label="${en ? 'Close' : 'Fechar'}">×</button>
       <h2 id="service-dialog-title">${escape(label)}</h2>
       ${capsule ? `<label class="choice">${planLabels.join(' / ')} <select name="plan">${options}</select></label>` : ''}
