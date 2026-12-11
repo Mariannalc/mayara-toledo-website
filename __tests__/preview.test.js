@@ -307,5 +307,9 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     }
   });
 
-
+  test('AC-427: Manage cookies has a transparent border without removing the focus outline', () => {
+    const css = read('preview.css');
+    expect(css).toMatch(/\.editorial-footer #manage-cookies\s*\{\s*border-color: transparent/);
+    expect(css).toMatch(/\.editorial-footer #manage-cookies:focus-visible\s*\{[^}]*outline-offset:\s*4px/);
+  });
 });

@@ -391,6 +391,8 @@ main:has(> .hero) { padding-top: 0; }
 [data-palette=pt] .editorial-footer :is(h2, .footer-social a) { color: #e6c98d; }
 [data-palette=pt] .editorial-footer :is(a, button):focus-visible { outline-color: var(--gold); }
 [data-palette=pt] .editorial-footer button { border-color: var(--gold); }
+.editorial-footer #manage-cookies { border-color: transparent; }
+.editorial-footer #manage-cookies:focus-visible { outline-offset: 4px; }
 [data-palette=pt] .footer-social :is(a, button):hover { background: var(--wine); }
 
 @media (max-width: 900px) {
