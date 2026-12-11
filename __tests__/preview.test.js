@@ -29,8 +29,12 @@ test('service entries and locale links are present in HTML before scripts run', 
   const pt = read('public/index.html');
   const en = read('public/en.html');
   expect(pt.match(/<summary>[^<]+<\/summary>/g)).toHaveLength(6);
-  expect(en.match(/<summary>[^<]+<\/summary>/g)).toHaveLength(5);
+  expect(en.match(/<div class="service(?: flip)? reveal"/g)).toHaveLength(2);
+  expect(en).toContain('class="palette-ribbon"');
+  expect(en).not.toContain('href="/preview.css"');
+  expect(en.match(/<style>[\s\S]*?<\/style>/)[0]).toBe(
+    fs.readFileSync(path.join(__dirname, '..', 'en.html'), 'utf8').match(/<style>[\s\S]*?<\/style>/)[0],
+  );
   expect(pt).toContain('href="/en"');
   expect(en).toMatch(/href="\/"[^>]*>PT</);
-  expect(en).not.toMatch(/id="colour-analysis"|Elegância sem Frescura|colour analysis/i);
 });

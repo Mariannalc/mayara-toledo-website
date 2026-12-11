@@ -15,8 +15,9 @@ function buildPreview(output) {
   fs.mkdirSync(path.join(output, 'public', 'api'), { recursive: true });
   const write = (name, content) => fs.writeFileSync(path.join(output, 'public', name), content);
   for (const page of pages) {
+    const stylesheet = page === 'en.html' ? '' : '  <link rel="stylesheet" href="/preview.css">\n';
     const html = applyLayout(fs.readFileSync(path.join(root, page), 'utf8'), page)
-      .replace('<head>', '<head>\n  <meta name="robots" content="noindex, nofollow, noarchive">\n  <link rel="stylesheet" href="/preview.css">\n  <script src="/preview.js" defer></script>')
+      .replace('<head>', `<head>\n  <meta name="robots" content="noindex, nofollow, noarchive">\n${stylesheet}  <script src="/preview.js" defer></script>`)
       .replace(/  <link rel="(?:canonical|alternate)"[^\n]+\n/g, '')
       .replace(/href="https:\/\/(cal\.com|buy\.stripe\.com|wa\.me)\/[^"]+"/g, (_, host) => {
         const event = { 'cal.com': 'booking_click', 'buy.stripe.com': 'checkout_click', 'wa.me': 'contact_click' }[host];

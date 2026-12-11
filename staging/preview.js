@@ -34,6 +34,7 @@
   details.id = 'preview-actions';
   details.style.cssText = 'padding:1rem;background:#fff;color:#222;border-top:1px solid #ddd';
   details.open = !preference;
+  details.hidden = english;
   const summary = document.createElement('summary');
   summary.textContent = copy[0];
   details.append(summary);
@@ -80,6 +81,7 @@
     }
     event.preventDefault();
     window.previewTrack(link.dataset.previewEvent);
+    details.hidden = false;
     details.open = true;
     status.textContent = copy[3];
     summary.focus();
