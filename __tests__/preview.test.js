@@ -230,8 +230,10 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
       const about = read(prefix ? 'en-about.html' : 'sobre-mim.html');
       expect(about).toMatch(/<div class="about-portrait"><img[^>]+><\/div><div class="about-copy" data-reveal>/);
       const home = read(prefix ? 'en.html' : 'index.html');
-      expect(home.match(/class="service-portrait"/g)).toHaveLength(1);
-      expect(home).toMatch(/id="(?:personal-styling|rediscover)"[^]*?service-portrait[^]*?mayara-en-34/);
+      if (!prefix) {
+        expect(home.match(/class="service-portrait"/g)).toHaveLength(1);
+        expect(home).toMatch(/id="rediscover"[^]*?service-portrait[^]*?mayara-en-34/);
+      }
       expect(home).not.toContain('mayara-en-44.jpg');
       expect(read(prefix ? 'en-contact.html' : 'contato.html')).toContain('contact-panel');
     }
@@ -276,11 +278,18 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   beforeAll(() => buildPreview(output));
   afterAll(() => fs.rmSync(output, { recursive: true, force: true }));
 
+  test('AC-440: EN Rediscover uses the text card and preserves the closing portrait', () => {
+    const home = read('en.html');
+    const services = home.match(/<section id="services"[^>]*>([\s\S]*?)<\/section>/)[1];
+    expect(services).toContain('What would make a difference to you right now?');
+    expect(services).not.toMatch(/service-portrait|mayara-en-34\.jpg/);
+    expect(services).toMatch(/<li id="personal-styling"><a href="\/en\/rediscover-your-wardrobe" data-reveal><div class="service-label">[^]*?Rediscover Your Wardrobe[^]*?<\/div><\/a><\/li>/);
+    expect(home.match(/\/mayara-en-34\.jpg/g)).toHaveLength(1);
+  });
+
   test('AC-424-1: PT summary places the existing portrait after its anchored CTA', () => {
     expect(read('index.html')).toMatch(/<section class="[^"]*esf-summary[^"]*"[^>]*>[\s\S]*?href="#elegancia-sem-frescura"[\s\S]*?<img src="\/mayara-en-34.jpg"[^>]*>[\s\S]*?<\/section>\s*<section id="elegancia-sem-frescura"/);
-    for (const file of ['index.html', 'en.html']) {
-      expect(read(file)).toMatch(/class="service-portrait"><img src="\/mayara-en-34.jpg"/);
-    }
+    expect(read('index.html')).toMatch(/class="service-portrait"><img src="\/mayara-en-34.jpg"/);
     for (const file of ['redescubra-seu-guarda-roupa.html', 'en-rediscover-your-wardrobe.html']) {
       expect(read(file)).toMatch(/class="offer-portrait" data-reveal"><img src="\/mayara-en-34.jpg"/);
     }
