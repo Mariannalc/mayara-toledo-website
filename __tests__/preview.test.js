@@ -57,3 +57,31 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(closing).not.toContain('<blockquote>');
   });
 });
+
+(hasPrivateInputs ? describe : describe.skip)('English editorial preview', () => {
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'mayara-editorial-'));
+  const read = file => fs.readFileSync(path.join(output, 'public', file), 'utf8');
+  beforeAll(() => buildPreview(output));
+  afterAll(() => fs.rmSync(output, { recursive: true, force: true }));
+
+  test('AC-1: About and FAQ have dedicated content, direct links and legacy entry points', () => {
+    const home = read('en.html');
+    const about = read('en-about.html');
+    const faq = read('en-faq.html');
+    const aboutHeading = about.match(/<h1>(.+?)<\/h1>/)[1];
+    const firstQuestion = faq.match(/<summary>(.+?)<\/summary>/)[1];
+    for (const file of fs.readdirSync(path.join(output, 'public')).filter(file => /^en[.-].*\.html$|^en\.html$/.test(file))) {
+      const html = read(file);
+      expect(html.includes(aboutHeading)).toBe(file === 'en-about.html');
+      expect(html.includes(firstQuestion)).toBe(file === 'en-faq.html');
+      expect(html).toMatch(/<nav id="navigation"[^>]*>.*href="\/en\/about".*href="\/en\/faq"/);
+    }
+    expect(home).not.toMatch(/id="(?:about|faq)"/);
+    for (const anchor of ['top', 'services', 'personal-styling', 'colour-analysis', 'testimonials', 'contact']) {
+      expect(home).toContain(`id="${anchor}"`);
+    }
+    expect(about).toContain('href="/sobre-mim"');
+    expect(faq).toContain('href="/#faq"');
+    expect(read('preview.js')).toMatch(/['"]about['"], ['"]faq['"]/);
+  });
+});

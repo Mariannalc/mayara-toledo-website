@@ -56,7 +56,7 @@ function renderLocale(locale, source, root) {
   const portrait = en ? 'mayara-en-17.jpg' : 'Mayara Toledo-35-opt.jpg';
   const legalNames = mark.legal.map(([start]) => sourceLine(start));
   const serviceNames = mark.services.map(sourceLine);
-  const menu = [link(home, labels[0]), link(urls[1], labels[1]), link(home + '#services', labels[2]), link(urls[7], labels[3]), link(urls[8], labels[4])].join('');
+  const menu = [link(home, labels[0]), link(urls[1], labels[1]), link(home + '#services', labels[2]), link(urls[7], labels[3]), link(urls[8], labels[4]), en ? link(urls[13], 'FAQ') : ''].join('');
   const cookieCopy = lines(mark.cookies)[0];
   const cookieLabels = en ? ['Accept optional', 'Reject optional', 'Customise'] : ['Aceitar opcionais', 'Rejeitar opcionais', 'Personalizar'];
   const currency = en ? 'Select currency' : 'Escolha a moeda';
@@ -165,14 +165,14 @@ ${font}
     <div class="palette-ribbon" aria-hidden="true"></div>
     ${section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)))}
     <section id="services" class="tinted"><span id="servicos"></span><h2>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
-    <section id="${en ? 'about' : 'quem-sou'}" class="split">${image(portrait, altPortrait)}<div><h2>${escape(labels[1])}</h2>${paragraphs([intro])}${link(urls[1], splitCta(bioCta)[0], 'cta')}</div></section>
+    ${en ? '' : `<section id="quem-sou" class="split">${image(portrait, altPortrait)}<div><h2>${escape(labels[1])}</h2>${paragraphs([intro])}${link(urls[1], splitCta(bioCta)[0], 'cta')}</div></section>`}
     ${en ? '' : (() => {
       const [name, descriptor, cta] = lines(133);
       return `<section class="tinted"><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</section>
         <section id="elegancia-sem-frescura" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
     })()}
     ${en ? '' : `<section id="depoimentos" class="tinted"><h2>${labels[3]}</h2><div class="quotes">${testimonials}</div>${link(urls[7], labels[3], 'secondary')}</section>`}
-    ${section(faqTitle, en ? link(urls[13], 'Read the FAQ', 'secondary') : accordions(faq), 'faq')}
+    ${en ? '' : section(faqTitle, accordions(faq), 'faq')}
     <section class="closing" id="${en ? 'contact' : 'agendamento'}">${en ? '<span id="testimonials"></span>' : ''}${closing(2)}${link(urls[8], labels[4], 'secondary')}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);

@@ -1,5 +1,14 @@
 (() => {
   const english = document.documentElement.lang === 'en-GB';
+  if (english && ['/en', '/en.html'].includes(location.pathname)) {
+    const redirectLegacySection = () => {
+      const section = location.hash.slice(1);
+      if (['about', 'faq'].includes(section)) location.replace('/en/' + section + location.search);
+    };
+    redirectLegacySection();
+    window.addEventListener('hashchange', redirectLegacySection);
+  }
+
   const key = 'mayara-preview-analytics-v1';
   const consent = document.querySelector('#consent');
   const consentOptions = document.querySelector('#consent-options');
