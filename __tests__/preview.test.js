@@ -100,6 +100,37 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     }
   });
 
+  test('AC-7: PT uses approved simulated destinations and keeps ESF closed by default', () => {
+    const home = read('index.html');
+    expect(home).toMatch(/data-flow="esf" data-destination="https:\/\/docs.google.com\/forms\/d\/e\//);
+    expect(home).toContain('ENTRAR NA LISTA DE ESPERA');
+    expect(home).not.toContain('QUERO FAZER PARTE');
+    const rediscover = read('redescubra-seu-guarda-roupa.html');
+    expect(rediscover).toContain('https://cal.com/mayaratoledo/redescubra-seu-guarda-roupa-gbp');
+    const capsule = read('capsula-com-intencao.html');
+    expect(capsule).toContain('https://cal.com/mayaratoledo/capsula-essencial-gbp');
+    expect(capsule).toContain('https://cal.com/mayaratoledo/capsula-plus');
+    expect(capsule.match(/data-open="service-dialog"/g)).toHaveLength(1);
+    expect(read('ocasiao-com-intencao.html')).toContain('https://wa.me/447300462457?text=');
+    expect(read('contato.html')).toContain('data-destination="https://wa.me/447300462457"');
+    expect(read('perguntas-frequentes.html')).toContain('href="/cancelamento-e-reembolso">Política de Cancelamento e Reembolso</a>');
+    expect(read('looks-com-intencao.html')).toContain('Idioma e preço final na Hotmart a confirmar.');
+    expect(read('depoimentos.html')).not.toContain('<blockquote>');
+  });
+
+  test('AC-7: the alternative ESF state has one enrolment CTA and no waiting list', () => {
+    const alternate = fs.mkdtempSync(path.join(os.tmpdir(), 'mayara-esf-open-'));
+    try {
+      buildPreview(alternate, undefined, { esfOpen: true });
+      const home = fs.readFileSync(path.join(alternate, 'public/index.html'), 'utf8');
+      expect(home).toMatch(/data-action="esf_enrolment_click" data-destination="https:\/\/go.hotmart.com\/Q108215144O\?dp=1">QUERO FAZER PARTE/);
+      expect(home).not.toContain('ENTRAR NA LISTA DE ESPERA');
+      expect(home).not.toContain('docs.google.com/forms');
+    } finally {
+      fs.rmSync(alternate, { recursive: true, force: true });
+    }
+  });
+
   test('AC-4: the English footer groups approved routes and keeps consent and contact simulation', () => {
     const footer = read('en.html').match(/<footer[^>]*>([\s\S]+?)<\/footer>/)[1];
     expect(footer).toContain('class="brand" href="/en">Mayara Toledo');

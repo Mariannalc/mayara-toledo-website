@@ -19,6 +19,12 @@ const destinations = {
   capsule: ['wardrobe-capsule-with-intention-essential', 'capsula-essencial-brl', 'wardrobe-capsule-with-intention-plus', 'capsula-plus-brl'].map(slug => booking + slug),
 };
 const whatsapp = 'https://wa.me/447300462457';
+const ptBookings = {
+  rediscover: [booking + 'redescubra-seu-guarda-roupa-gbp', destinations.rediscover[1]],
+  capsule: [booking + 'capsula-essencial-gbp', destinations.capsule[1], booking + 'capsula-plus', destinations.capsule[3]],
+};
+const esfWaitlist = 'https://docs.google.com/forms/d/e/1FAIpQLScDWMlh1IiJY1N4zyl3zx4ygpZz82zQFltZp9NXgxOcgDOE_g/viewform?usp=publish-editor';
+const esfCheckout = 'https://go.hotmart.com/Q108215144O?dp=1';
 
 const addresses = {
   pt: ['/', '/sobre-mim', '/looks-com-intencao', '/redescubra-seu-guarda-roupa', '/capsula-com-intencao', '/ocasiao-com-intencao', '/identidade-com-intencao', '/depoimentos', '/contato', '/privacidade', '/termos', '/cancelamento-e-reembolso', '/cookies', '/perguntas-frequentes'],
@@ -29,7 +35,7 @@ const markers = {
   en: { hero: 14, about: 21, services: [32, 45, 60, 79, 94], close: 113, faq: [114, 128], seo: 153, legal: [[163, 173], [174, 184], [185, 191], [195, 196]], cookies: 198, checkout: 206, digital: 193 },
 };
 
-function renderLocale(locale, source, root) {
+function renderLocale(locale, source, root, { esfOpen = false } = {}) {
   const en = locale === 'en';
   const mark = markers[locale];
   const urls = addresses[locale];
@@ -37,7 +43,10 @@ function renderLocale(locale, source, root) {
   const lang = en ? 'en-GB' : 'pt-BR';
   const altLang = en ? 'pt-BR' : 'en-GB';
   const home = urls[0];
-  const enquiry = label => action('contact_click', label, en ? whatsapp : '');
+  const enquiry = (label, offer) => {
+    const message = en ? `Hello, Mayara! I'd like to know more about ${offer}.` : `Olá, Mayara! Gostaria de saber mais sobre ${offer}.`;
+    return action('contact_click', label, offer ? whatsapp + '?text=' + encodeURIComponent(message) : whatsapp);
+  };
   const labels = en
     ? ['Home', 'About', 'Services', 'Testimonials', 'Contact', 'PT', 'Manage cookies']
     : ['Início', 'Sobre mim', 'Serviços', 'Depoimentos', 'Contato', 'EN', 'Gerenciar cookies'];
@@ -123,19 +132,20 @@ ${font}
     const legacyId = en && index === 1 ? ' id="personal-styling"' : en && index === 2 ? ' id="colour-analysis"' : '';
     return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}"><span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></a></li>`;
   }).join('');
-  const accordions = blocks => {
+  const accordions = (blocks, answers = {}) => {
     const entries = [];
     for (let index = 0; index < blocks.length; index += 2) {
-      entries.push(disclosure(blocks[index].replace(/^\+ /, ''), paragraphs([blocks[index + 1]])));
+      entries.push(disclosure(blocks[index].replace(/^\+ /, ''), answers[index] || paragraphs([blocks[index + 1]])));
     }
     return entries.join('');
   };
   const closing = level => `<h${level}>${escape(closeTitle)}</h${level}><div class="actions">${link(home + '#services', explore, 'cta')}${enquiry(contact)}</div>`;
-  const testimonials = en ? '' : Array.from(fs.readFileSync(path.join(root, 'index.html'), 'utf8')
-    .matchAll(/<p class="depo-quote">([^<]+)<\/p>\s*<span class="depo-author">([^<]+)<\/span>/g),
-  ([, quote, cite]) => `<figure><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`).join('');
   const faq = range(mark.faq[0] + 1, mark.faq[1]);
   const faqTitle = sourceLine(mark.faq[0]);
+  const faqAnswers = en ? {} : {
+    10: paragraphs([faq[11], 'Neste preview, agendamentos, conversas e compras são simulados.']),
+    14: `<p>${escape(faq[15]).replace('Política de Cancelamento e Reembolso', link(urls[11], 'Política de Cancelamento e Reembolso'))}</p>`,
+  };
   const serviceSlots = ['ebook', 'rediscover', 'capsule', 'occasion', 'identity'];
   const planLabels = en ? ['Essential', 'Plus'] : ['Essencial', 'Plus'];
   const legalLinks = [1, 2, 0].map(index => link(urls[index + 9], legalNames[index])).join(' · ');
@@ -148,8 +158,8 @@ ${font}
     const price = slot === 'rediscover' ? ['£65', 'R$ 297,00'] : ebook ? ['£14.99', 'R$ 99,00'] : ['£99', 'R$ 497,00', '£149', 'R$ 747,00'];
     const brlRoute = en && !ebook ? other[slot === 'rediscover' ? 3 : 4] : '';
     const options = planLabels.map((plan, i) => `<option value="${i}">${plan}</option>`).join('');
-    const destinationList = en ? destinations[slot] : destinations[slot].map((url, index) => index % 2 ? url : null);
-    const simulatedDestinations = en || !ebook ? ` data-destinations="${escape(JSON.stringify(destinationList))}"` : '';
+    const destinationList = en || ebook ? destinations[slot] : ptBookings[slot];
+    const simulatedDestinations = ` data-destinations="${escape(JSON.stringify(destinationList))}"`;
     return `<button type="button" class="cta" data-open="service-dialog">${escape(label)}</button>
       <dialog id="service-dialog" aria-labelledby="service-dialog-title"><form data-flow="${slot}"${brlRoute ? ` data-brl-route="${brlRoute}"` : ''} data-prices="${JSON.stringify(price).replaceAll('"', '&quot;')}"${simulatedDestinations}>
       <button type="button" class="dialog-close" data-close aria-label="${en ? 'Close' : 'Fechar'}">×</button>
@@ -163,21 +173,26 @@ ${font}
   }
   function renderOffer(start, end, level, slot) {
     const [name, tag, title, ...copy] = range(start, end);
-    const label = copy.pop().replace(/^CTA: /, '').replace(/^CTA fechado: /, '').split('. CTA aberto:')[0];
+    const ctaCopy = copy.pop();
+    const [closedLabel, openLabel] = ctaCopy.replace(/^CTA: |^CTA fechado: /, '').split('. CTA aberto: ');
+    const label = slot === 'esf' && esfOpen ? openLabel.replace(/\.$/, '') : closedLabel;
     const price = copy.pop().replace(en ? / \| R\$ [\d.,]+/g : /£[\d.]+ \| /g, '');
     const intro = copy.splice(0, copy.findIndex(line => line.startsWith('+'))).flatMap(line => line.split('\n'));
     let cta;
-    if (slot === 'esf') {
+    if (slot === 'esf' && esfOpen) {
+      cta = action('esf_enrolment_click', label, esfCheckout);
+    } else if (slot === 'esf') {
       const [notice, optin] = sourceLine(mark.waitlist).split(' [ ] ');
       cta = `<button type="button" class="cta" data-open="waitlist">${label}</button>
-        <dialog id="waitlist" aria-labelledby="waitlist-title"><form data-flow="esf">
+        <dialog id="waitlist" aria-labelledby="waitlist-title"><form data-flow="esf" data-destination="${esfWaitlist}">
         <button type="button" class="dialog-close" data-close aria-label="Fechar">×</button>
         <h2 id="waitlist-title">${label}</h2><p>${escape(notice.replace(' [link de privacidade].', ''))} ${link(urls[9], legalNames[0])}.</p>
         <label><input type="checkbox" required> ${escape(optin.replace(/^\[ \] /, ''))}</label>
         ${button(label)}</form></dialog>`;
-    } else if (slot === 'occasion' || slot === 'identity') cta = enquiry(label);
+    } else if (slot === 'occasion' || slot === 'identity') cta = enquiry(label, name);
     else cta = serviceDialog(slot, label);
-    return { name, description: intro[0], html: `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}<div class="disclosures">${accordions(copy)}</div><p class="price">${escape(price)}</p>${cta}` };
+    const ebookNotice = slot === 'ebook' ? paragraphs([en ? 'Language and final price on Hotmart to be confirmed.' : 'Idioma e preço final na Hotmart a confirmar.']) : '';
+    return { name, description: intro[0], html: `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}<div class="disclosures">${accordions(copy)}</div><p class="price">${escape(price)}</p>${ebookNotice}${cta}` };
   }
 
   const [homeTitle, homeDescription] = seo(mark.seo);
@@ -220,9 +235,8 @@ ${font}
       `<section class="intro offer ${visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
       <section class="related tinted"><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
   });
-  pages.push(page(7, labels[3] + ' | Mayara Toledo', en ? closeTitle : labels[3], en
-    ? `<section class="intro closing" id="testimonials">${closing(1)}</section>`
-    : `<section class="intro"><h1>${labels[3]}</h1><div class="quotes">${testimonials}</div>${link(home + '#services', explore, 'cta')}</section>`));
+  pages.push(page(7, labels[3] + ' | Mayara Toledo', closeTitle,
+    `<section class="intro closing" id="testimonials">${closing(1)}</section>`));
   pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro closing">${closing(1)}</section>`));
   mark.legal.forEach(([start, end], index) => {
     const [title, ...body] = range(start, end);
@@ -230,7 +244,7 @@ ${font}
     pages.push(page(index + 9, title + ' | Mayara Toledo', title, `<section class="intro legal"><h1>${escape(title)}</h1>
       ${paragraphs(body)}${digital}</section>`));
   });
-  pages.push(page(13, faqTitle + ' | Mayara Toledo', faqTitle, `<section class="intro"><h1>${escape(faqTitle)}</h1>${accordions(faq)}</section>`));
+  pages.push(page(13, faqTitle + ' | Mayara Toledo', faqTitle, `<section class="intro"><h1>${escape(faqTitle)}</h1>${accordions(faq, faqAnswers)}</section>`));
   return pages;
 }
 

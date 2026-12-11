@@ -166,8 +166,8 @@
         if (selection.plan) handoff.set('plan', selection.plan);
         window.location.assign(form.dataset.brlRoute + '?' + handoff);
       } else {
-        const showDestination = destinations && (english || query.get('currency') === 'BRL');
-        notify(showDestination ? destinations[service === 'ebook' ? 0 : priceIndex()] : undefined);
+        const destination = destinations?.[service === 'ebook' ? 0 : priceIndex()];
+        notify(destination || form.dataset.destination);
       }
     });
   });

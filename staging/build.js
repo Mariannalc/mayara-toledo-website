@@ -18,12 +18,12 @@ const headers = [
 function buildPreview(output, sources = [
   process.env.MAYARA_PREVIEW_PT_DOCX,
   process.env.MAYARA_PREVIEW_EN_DOCX,
-]) {
+], options) {
   if (sources.some(file => !file)) {
     throw new Error('Set MAYARA_PREVIEW_PT_DOCX and MAYARA_PREVIEW_EN_DOCX to the approved private Word inputs.');
   }
   const [pt, en] = JSON.parse(execFileSync('python3', [path.join(__dirname, 'read-copy.py'), ...sources]));
-  const pages = [...renderLocale('pt', pt, root), ...renderLocale('en', en, root)];
+  const pages = [...renderLocale('pt', pt, root, options), ...renderLocale('en', en, root)];
   const publicDirectory = path.join(output, 'public');
   fs.mkdirSync(publicDirectory, { recursive: true });
   for (const { file, html } of pages) fs.writeFileSync(path.join(publicDirectory, file), html);
