@@ -88,29 +88,110 @@
     });
   }
 
+  const analytics = consentOptions.elements.analytics;
+  const focusGap = 7; // Outline, offset, and room for viewport rounding.
+  let openedFromFooter = false;
+  let lastPageFocus;
+
+  function visibleInPage(target) {
+    const rect = target.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0
+      && rect.left >= focusGap && rect.right <= innerWidth - focusGap
+      && rect.top >= header.getBoundingClientRect().bottom + focusGap
+      && rect.bottom <= innerHeight - focusGap;
+  }
+
+  function restoreConsentFocus() {
+    let target = manage;
+    if (!openedFromFooter) {
+      target = lastPageFocus && visibleInPage(lastPageFocus) ? lastPageFocus
+        : [...document.querySelectorAll('main :is(h1, h2, h3, p, a, button), footer :is(a, button)')]
+          .find(visibleInPage) || header.querySelector('.brand');
+    }
+    const addedTabIndex = target.tabIndex < 0 && !target.hasAttribute('tabindex');
+    if (addedTabIndex) target.tabIndex = -1;
+    target.setAttribute('data-consent-return', '');
+    target.addEventListener('blur', () => {
+      if (addedTabIndex) target.removeAttribute('tabindex');
+      target.removeAttribute('data-consent-return');
+    }, { once: true });
+    target.focus({ preventScroll: true });
+    if (openedFromFooter && !visibleInPage(target)) {
+      target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    }
+    openedFromFooter = false;
+  }
+
+  function revealConsentFocus(target) {
+    if (consent.hidden) return;
+    if (header.contains(target)) consent.removeAttribute('data-above-focus');
+    if (consent.contains(target) || target.closest('.top nav.open')) {
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      return;
+    }
+    if (!target.closest('main, footer') || target.closest('dialog[open]')) return;
+    lastPageFocus = target;
+    if (!target.matches(':focus-visible')) return;
+
+    consent.removeAttribute('data-above-focus');
+    let rect = target.getBoundingClientRect();
+    const banner = consent.getBoundingClientRect();
+    let top = header.getBoundingClientRect().bottom + focusGap;
+    const overlapsHorizontally = rect.right + focusGap > banner.left && rect.left - focusGap < banner.right;
+    let bottom = (overlapsHorizontally ? banner.top : innerHeight) - focusGap;
+    const label = target.querySelector('.service-label');
+    if (label && rect.height > bottom - top) {
+      if (!target.hasAttribute('data-consent-focus-label')) {
+        target.setAttribute('data-consent-focus-label', '');
+        target.addEventListener('blur', () => target.removeAttribute('data-consent-focus-label'), { once: true });
+      }
+      rect = label.getBoundingClientRect();
+    }
+    const availableScroll = document.documentElement.scrollHeight - innerHeight - scrollY;
+    if (overlapsHorizontally && rect.bottom - bottom > availableScroll) {
+      consent.setAttribute('data-above-focus', '');
+      top = consent.getBoundingClientRect().bottom + focusGap;
+      bottom = innerHeight - focusGap;
+    }
+    if (rect.top < top || rect.bottom > bottom) {
+      const delta = rect.height > bottom - top || rect.top < top
+        ? rect.top - top : rect.bottom - bottom;
+      window.scrollBy({ top: delta, behavior: 'instant' });
+    }
+  }
+  document.addEventListener('focusin', event => revealConsentFocus(event.target));
+  window.addEventListener('resize', () => revealConsentFocus(document.activeElement));
+
   function updateChoice(value) {
     choice = value;
     try { localStorage.setItem(key, choice); } catch {}
     gtag('consent', 'update', preferences(choice));
     consent.hidden = true;
     consentOptions.hidden = true;
-    manage.focus({ preventScroll: true });
+    consent.removeAttribute('data-above-focus');
+    restoreConsentFocus();
   }
+
+  function showConsentOptions() {
+    consentOptions.hidden = false;
+    analytics.checked = choice === 'granted';
+    analytics.focus({ preventScroll: true });
+  }
+
   consent.addEventListener('click', event => {
     const value = event.target.dataset.consent;
-    if (value === 'customise') {
-      consentOptions.hidden = false;
-      consentOptions.elements.analytics.checked = choice === 'granted';
-      consentOptions.elements.analytics.focus();
-    } else if (value) updateChoice(value);
+    if (value === 'customise') showConsentOptions();
+    else if (value) updateChoice(value);
   });
   consentOptions.addEventListener('submit', event => {
     event.preventDefault();
-    updateChoice(consentOptions.elements.analytics.checked ? 'granted' : 'denied');
+    updateChoice(analytics.checked ? 'granted' : 'denied');
   });
   manage.addEventListener('click', () => {
+    openedFromFooter = true;
     consent.hidden = false;
-    consent.querySelector('button').focus();
+    consent.removeAttribute('data-above-focus');
+    showConsentOptions();
   });
 
   const toggle = document.querySelector('.menu-toggle');

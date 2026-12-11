@@ -66,7 +66,39 @@ figcaption { font-size: .85rem; }
 footer { padding: 1.5rem max(1.25rem, 6vw); border-top: 1px solid var(--line); }
 footer .signature { font-size: 1.65rem; }
 footer button, #consent button:not(.cta) { background: transparent; border: 1px solid var(--line); padding: .45rem .85rem; color: var(--wine); }
-#consent { position: fixed; inset: auto 1rem 1rem auto; z-index: 10; width: min(34rem, calc(100% - 2rem)); overflow: auto; max-height: 65vh; padding: 1.25rem; background: var(--cream); border: 1px solid var(--line); box-shadow: 0 1rem 3rem #1a0f0d30; }
+#consent {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  z-index: 13;
+  width: min(34rem, calc(100% - 2rem));
+  max-height: 42dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: .65rem;
+  padding: clamp(.8rem, 3vw, 1.25rem);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  box-shadow: 0 1rem 3rem #1a0f0d30;
+}
+#consent[data-above-focus] { inset-block: calc(var(--en-home-header-height, var(--header-height)) + .5rem) auto; }
+#consent :is(a, button, input):focus,
+[data-consent-return]:focus { outline: 2px solid var(--gold-text); outline-offset: 4px; }
+[data-palette=pt] .editorial-footer #manage-cookies[data-consent-return]:focus { outline-color: var(--gold); }
+body:has(#consent:not([hidden])) [data-consent-focus-label]:focus-visible { outline: none; }
+body:has(#consent:not([hidden])) [data-consent-focus-label]:focus-visible .service-label {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 4px;
+}
+@media (max-width: 360px) {
+  body:has(#consent:not([hidden])) .top .brand { white-space: normal; }
+}
+@media (max-width: 900px) {
+  .hero [data-consent-return]:focus { outline-color: var(--gold); }
+  body:has(#consent:not([hidden])) .top nav.open {
+    max-height: calc(58dvh - var(--en-home-header-height, var(--header-height)) - 1rem);
+    scroll-padding: .65rem;
+  }
+}
 #consent h2 { font-size: 2rem; }
 .simulation-status:not(:empty) { position: fixed; z-index: 12; inset: auto 1rem 1rem; margin-inline: auto; width: fit-content; max-width: calc(100% - 2rem); background: var(--ink); color: white; padding: .6rem 1rem; }
 dialog { background: var(--cream); color: var(--ink); border: 1px solid var(--gold); padding: 1.5rem; width: min(35rem, 94vw); max-height: 90vh; }
