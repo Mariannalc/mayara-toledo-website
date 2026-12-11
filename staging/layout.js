@@ -99,8 +99,8 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
       ])}
     </div>
     <div class="footer-base">
-      <div class="footer-links">${social}${manageCookies}</div>
-      ${en ? '' : `<div class="footer-links">${legalNames.map((name, index) => link(urls[index + 9], name)).join('')}</div>`}
+      <div class="footer-links">${social}</div>
+      <div class="footer-links">${en ? link(urls[12], legalNames[3]) : legalNames.map((name, index) => link(urls[index + 9], name)).join('')}${manageCookies}</div>
       <small>© 2026 Mayara Toledo</small>
     </div>
   </footer>`;
@@ -216,16 +216,15 @@ ${font}
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;
-  let story = '';
-  for (let index = 0; index < history.length; index += 2) {
-    const copy = history[index + 1].split('\n');
-    const last = copy[copy.length - 1];
-    if (last.startsWith('CTA:')) {
-      const [find, talk] = splitCta(copy.pop());
-      story += section(history[index], paragraphs(copy) + `<div class="actions">${link(home + '#services', find, 'cta')}${enquiry(talk)}</div>`);
-    } else story += section(history[index], paragraphs(copy));
-  }
-  pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro"><div><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs(en ? [aboutIntro] : [aboutIntro, bioIntro])}</div>${image(portrait, altPortrait, true)}</section>${story}`));
+  const chapters = history.slice(0, -2).filter((_, index) => index % 2 === 0).map((title, index) =>
+    `<li><span class="timeline-index" aria-hidden="true">${index + 1}</span>${section(title, paragraphs(history[index * 2 + 1].split('\n')))}</li>`
+  ).join('');
+  const [closingTitle, closingCopy] = history.slice(-2);
+  const closingLines = closingCopy.split('\n');
+  const [find, talk] = splitCta(closingLines.pop());
+  const storyClosing = section(closingTitle, paragraphs(closingLines) + `<div class="actions">${link(home + '#services', find, 'cta')}${enquiry(talk)}</div>`);
+  pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro about-intro"><div><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs(en ? [aboutIntro] : [aboutIntro, bioIntro])}</div>${image(portrait, altPortrait, true)}</section>
+    <div class="about-history"><ol class="about-timeline" role="list">${chapters}</ol></div>${storyClosing}`));
   mark.services.forEach((start, index) => {
     const offer = renderOffer(start, (mark.services[index + 1] || (en ? 111 : 112)) - 1, 1, serviceSlots[index]);
     const images = [null, 'mayara-en-34.jpg', null, null, 'mayara-en-44.jpg'];

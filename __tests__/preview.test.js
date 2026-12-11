@@ -177,11 +177,33 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     }
     expect(footer).toContain('id="manage-cookies"');
     expect(footer).toContain('© 2026 Mayara Toledo');
-    expect(footer).not.toMatch(/href="\/en\/(privacy|terms|cancellation-and-refunds|cookies)"/);
+    expect(footer).not.toMatch(/href="\/en\/(privacy|terms|cancellation-and-refunds)"/);
     const pt = read('index.html');
     expect(pt).toContain('class="editorial-footer"');
     expect(pt.match(/<footer[^>]*>([\s\S]+?)<\/footer>/)[1].match(/<ul>/g)).toHaveLength(2);
     expect(pt).toContain('© 2026 Mayara Toledo');
   });
+
+  test('AC-405-1: Manage cookies directly follows the localized policy in every footer', () => {
+    for (const file of fs.readdirSync(path.join(output, 'public')).filter(file => file.endsWith('.html'))) {
+      const english = file === 'en.html' || file.startsWith('en-');
+      expect(read(file)).toMatch(new RegExp(
+        `href="${english ? '/en/cookies' : '/cookies'}">[^<]+</a>\\s*<button type="button" id="manage-cookies">`
+      ));
+    }
+  });
+
+  test('AC-405-2/3: About keeps its portrait and groups only the three biography chapters', () => {
+    for (const [file, portrait] of [['sobre-mim.html', 'Mayara%20Toledo-35-opt.jpg'], ['en-about.html', 'mayara-en-17.jpg']]) {
+      const html = read(file);
+      expect(html).toMatch(/class="split intro about-intro"/);
+      expect(html).toContain(`src="/${portrait}"`);
+      const [, chapters] = html.match(/<ol class="about-timeline"[^>]*>([\s\S]+?)<\/ol>/);
+      expect(Array.from(chapters.matchAll(/aria-hidden="true">(\d)<\/span>/g), match => match[1])).toEqual(['1', '2', '3']);
+      expect(chapters.match(/<h2>/g)).toHaveLength(3);
+      expect(chapters).not.toContain('class="actions"');
+    }
+  });
+
 
 });
