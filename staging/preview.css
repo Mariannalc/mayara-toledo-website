@@ -1,0 +1,49 @@
+#nav {
+  position: sticky;
+  top: 0;
+  background: #faf6f0;
+}
+
+#nav .nav-logo,
+#nav .nav-cta {
+  color: #631727;
+}
+
+#nav .nav-burger span {
+  background: #631727;
+}
+
+[id] {
+  scroll-margin-top: 6rem;
+}
+
+section.preview-services {
+  max-width: 70rem;
+  margin: auto;
+  padding: clamp(1.5rem, 6vw, 5rem);
+}
+
+.preview-services details {
+  margin-top: 1rem;
+  border-bottom: 1px solid #b99d68;
+}
+
+.preview-services summary {
+  padding: 1rem 0;
+  cursor: pointer;
+  color: #631727;
+}
+
+.preview-services details > div {
+  padding: 0 1rem 1rem;
+}
+
+.preview-services details p {
+  margin: 0.5rem 0;
+}
+
+#preview-actions :focus-visible,
+.preview-services summary:focus-visible {
+  outline: 2px solid #631727;
+  outline-offset: 3px;
+}

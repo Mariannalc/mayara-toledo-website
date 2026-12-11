@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "test": "jest --runInBand",
-    "test:watch": "jest --watch --runInBand"
+    "test:watch": "jest --watch --runInBand",
+    "preview:build": "node staging/build.js",
+    "preview:local": "node staging/serve.js"
   },
   "dependencies": {
     "@vercel/blob": "^0.27.0",
