@@ -223,3 +223,18 @@ main:has(> .hero) { padding-top: 0; }
   background: var(--cream); color: var(--wine);
 }
 .about-timeline p:last-child { margin-block-end: 0; }
+
+@media (min-width: 80em) {
+  .looks-intro h1 { max-width: none; font-size: clamp(4rem, 5vw, 4.5rem); }
+}
+.results-heading h1 { color: var(--wine); }
+.benefits-list { margin: 0; padding-inline-start: 1.25rem; }
+.benefits-list li { padding-block: .55rem; }
+.benefits-list li + li { border-top: 1px solid var(--line); }
+.benefits-list li::marker { color: var(--gold-text); }
+@media (min-width: 52em) {
+  .results-heading:has(.benefits-list) {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start; gap: clamp(1.5rem, 5vw, 4rem);
+  }
+}

@@ -205,5 +205,24 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     }
   });
 
+  test('AC-405-4/5: Looks has its own layout and PT benefits precede the quotes', () => {
+    for (const prefix of ['', 'en-']) {
+      const looks = prefix ? 'en-looks-with-intention.html' : 'looks-com-intencao.html';
+      const rediscover = prefix ? 'en-rediscover-your-wardrobe.html' : 'redescubra-seu-guarda-roupa.html';
+      expect(read(looks)).toContain('class="intro offer looks-intro"');
+      expect(read(rediscover)).not.toContain('looks-intro');
+    }
+    const pt = read('depoimentos.html');
+    const [, benefits] = pt.match(/<ul class="benefits-list">([\s\S]+?)<\/ul>/);
+    expect(benefits.match(/<li>/g)).toHaveLength(7);
+    expect(pt.indexOf(benefits)).toBeLessThan(pt.indexOf('<blockquote>'));
+    expect(read('en-testimonials.html')).not.toContain('benefits-list');
+  });
+
+  test('AC-407: every page loads the official stylesheet for its final typography', () => {
+    for (const file of ['index.html', 'en.html', 'sobre-mim.html', 'en-about.html', 'depoimentos.html', 'en-testimonials.html']) {
+      expect(read(file)).toMatch(/<link href="https:\/\/fonts.googleapis.com\/css2\?family=Cormorant\+Garamond:[^"]+" rel="stylesheet">/);
+    }
+  });
 
 });

@@ -232,7 +232,7 @@ ${font}
       ? (en ? 'Mayara Toledo holding colour analysis drapes' : 'Mayara Toledo com tecidos de análise de coloração')
       : altPortrait) : '';
     pages.push(page(index + 2, offer.name + ' | Mayara Toledo', offer.description,
-      `<section class="intro offer ${visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
+      `<section class="intro offer ${index === 0 ? 'looks-intro' : visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
       <section class="related tinted"><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
   });
   const testimonialPattern = en
@@ -242,13 +242,13 @@ ${font}
     ([, quote, cite]) => `<figure><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`).join('');
   const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
   const testimonialLabel = en ? labels[3] : 'Resultados e Depoimentos';
-  const testimonialContext = en
-    ? `<p>${baseline.match(/<p class="testi-note reveal">([^<]+)<\/p>/)[1]}</p>`
-    : `<ul>${Array.from(baseline.matchAll(/<p class="result-col-text">([^<]+)<\/p>/g),
-      ([, result]) => `<li>${result}</li>`).join('')}</ul>`;
+  const benefits = en ? '' : `<ul class="benefits-list">${Array.from(baseline.matchAll(/<p class="result-col-text">([^<]+)<\/p>/g),
+    ([, result]) => `<li>${result}</li>`).join('')}</ul>`;
+  const testimonialNote = en ? `<p>${baseline.match(/<p class="testi-note reveal">([^<]+)<\/p>/)[1]}</p>` : '';
   pages.push(page(7, labels[3] + ' | Mayara Toledo', testimonialHeading,
-    `<section class="intro" id="${en ? 'testimonials' : 'resultados'}"><p class="eyebrow">${testimonialLabel}</p><h1>${testimonialHeading}</h1>
-    <div class="quotes">${testimonials}</div>${testimonialContext}</section>
+    `<section class="intro" id="${en ? 'testimonials' : 'resultados'}">
+    <div class="results-heading"><div><p class="eyebrow">${testimonialLabel}</p><h1>${testimonialHeading}</h1></div>${benefits}</div>
+    <div class="quotes">${testimonials}</div>${testimonialNote}</section>
     <section class="closing">${closing(2)}</section>`));
   pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro closing">${closing(1)}</section>`));
   mark.legal.forEach(([start, end], index) => {
