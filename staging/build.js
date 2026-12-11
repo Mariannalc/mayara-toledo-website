@@ -6,7 +6,7 @@ const { renderLocale } = require('./layout');
 const root = path.join(__dirname, '..');
 const assets = [
   'favicon.svg', 'mayara-hero-new4-opt.jpg', 'Mayara Toledo-35-opt.jpg',
-  'mayara-en-17.jpg', 'mayara-en-25.jpg', 'mayara-en-34.jpg', 'mayara-en-44.jpg',
+  'mayara-en-17.jpg', 'mayara-en-25.jpg', 'mayara-en-34.jpg', 'mayara-en-43.jpg', 'mayara-en-44.jpg',
 ];
 const headers = [
   { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },

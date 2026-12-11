@@ -283,22 +283,22 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     const home = read('en.html');
     const services = home.match(/<section id="services"[^>]*>([\s\S]*?)<\/section>/)[1];
     expect(services).toContain('What would make a difference to you right now?');
-    expect(services).not.toMatch(/service-portrait|mayara-en-34\.jpg/);
+    expect(services).not.toMatch(/service-portrait|mayara-en-(34|43)\.jpg/);
     expect(services).toMatch(/<li id="personal-styling"><a href="\/en\/rediscover-your-wardrobe" data-reveal><div class="service-label">[^]*?Rediscover Your Wardrobe[^]*?<\/div><\/a><\/li>/);
-    expect(home.match(/\/mayara-en-34\.jpg/g)).toHaveLength(1);
+    expect(home.match(/\/mayara-en-43\.jpg/g)).toHaveLength(1);
   });
 
   test.each([
-    ['AC-438', 'contato.html', '/#services', 'Mayara Toledo, consultora de imagem'],
-    ['AC-444', 'en-contact.html', '/en#services', 'Mayara Toledo, personal stylist'],
-  ])('%s: dedicated Contact places the localized portrait after both actions', (id, file, services, alt) => {
+    ['AC-438', 'contato.html', '/#services'],
+    ['AC-444', 'en-contact.html', '/en#services'],
+  ])('%s: dedicated Contact places the palette portrait after both actions', (id, file, services) => {
     const contact = read(file);
     const panel = contact.match(/<section class="intro contact-panel">([\s\S]*?)<\/section>/);
     expect(panel).not.toBeNull();
     expect(panel[1]).toMatch(/^<div class="contact-inner" data-reveal><div><h1>/);
     expect(panel[1]).toContain('href="' + services + '"');
     expect(panel[1]).toMatch(/<h1>[^]*?<div class="actions" data-reveal>[^]*?data-action="contact_click"[^]*?<\/button><\/div><\/div><div class="offer-portrait" data-reveal><img[^>]+><\/div><\/div>$/);
-    expect(panel[1]).toContain('<img src="/mayara-en-34.jpg" alt="' + alt + '"');
+    expect(panel[1]).toContain('<img src="/mayara-en-43.jpg" alt="Mayara Toledo with colour palette fan" loading="lazy">');
   });
 
   test('AC-424-1: PT summary places the existing portrait after its anchored CTA', () => {
@@ -322,9 +322,15 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   });
 
   test('AC-426: EN Home closing retains its portrait and testimonials remain textual', () => {
-    expect(read('en.html')).toMatch(/id="contact">[\s\S]*?Your next step starts with you\.[\s\S]*?data-action="contact_click"[\s\S]*?<img src="\/mayara-en-34.jpg"/);
+    const enClosing = read('en.html').match(/id="contact">([\s\S]*?)<\/section>/)[1];
+    expect(enClosing).toMatch(/Your next step starts with you\.[\s\S]*?data-action="contact_click"[\s\S]*?<img src="\/mayara-en-43\.jpg" alt="Mayara Toledo with colour palette fan" loading="lazy">/);
+    const ptClosing = read('index.html').match(/id="agendamento">([\s\S]*?)<\/section>/)[1];
+    expect(ptClosing).not.toContain('<img');
+    expect(fs.readFileSync(path.join(output, 'public/mayara-en-43.jpg'))).toEqual(
+      fs.readFileSync(path.join(__dirname, '../mayara-en-43.jpg')),
+    );
     expect(read('en-testimonials.html')).toContain('Your next step starts with you.');
-    expect(read('en-testimonials.html')).not.toContain('/mayara-en-34.jpg');
+    expect(read('en-testimonials.html')).not.toMatch(/\/mayara-en-(34|43)\.jpg/);
   });
 
   test('AC-431: only EN Home uses a stable viewport minimum and keeps both Contact navigation links', () => {

@@ -143,6 +143,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   };
   const closing = level => `<h${level}${level === 2 ? ' data-reveal' : ''}>${escape(closeTitle)}</h${level}><div class="actions" data-reveal>${link(home + '#services', explore, 'cta')}${enquiry(contact)}</div>`;
   const highlightPortrait = `<div class="offer-portrait" data-reveal>${image('mayara-en-34.jpg', altPortrait)}</div>`;
+  const contactPortrait = `<div class="offer-portrait" data-reveal>${image('mayara-en-43.jpg', 'Mayara Toledo with colour palette fan')}</div>`;
   const faq = range(mark.faq[0] + 1, mark.faq[1]);
   const faqTitle = sourceLine(mark.faq[0]);
   const faqAnswers = en ? {} : {
@@ -227,7 +228,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
         <section id="elegancia-sem-frescura" class="esf-offer" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
     })()}
     <section class="closing${en ? ' home-highlight' : ''}" id="${en ? 'contact' : 'agendamento'}">${en
-      ? `<div>${closing(2)}</div>${highlightPortrait}` : closing(2) + link(urls[8], labels[4], 'secondary')}</section>`;
+      ? `<div>${closing(2)}</div>${contactPortrait}` : closing(2) + link(urls[8], labels[4], 'secondary')}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;
@@ -265,7 +266,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     <div class="results-heading"><div data-reveal><p class="eyebrow">${testimonialLabel}</p><h1>${testimonialHeading}</h1></div>${benefits}</div>
     <div class="quotes">${testimonials}</div>${testimonialNote}</section>
     <section class="closing">${closing(2)}</section>`));
-  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel"><div class="contact-inner" data-reveal><div>${closing(1)}</div>${highlightPortrait}</div></section>`));
+  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel"><div class="contact-inner" data-reveal><div>${closing(1)}</div>${contactPortrait}</div></section>`));
   mark.legal.forEach(([start, end], index) => {
     const [title, ...body] = range(start, end);
     const digital = index === 1 ? `<h2>${escape(sourceLine(mark.digital))}</h2>${paragraphs([sourceLine(mark.digital + 1)])}` : '';
