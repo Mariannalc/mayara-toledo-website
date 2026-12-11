@@ -78,10 +78,8 @@ browserSuite('Lex 233 consent focus', () => {
     try {
       await expectConsent(page, 'denied', false);
       const skipLink = page.locator('.skip-link');
-      if (await skipLink.count()) {
-        await page.keyboard.press('Tab');
-        expect(await skipLink.evaluate(element => document.activeElement === element)).toBe(true);
-      }
+      await page.keyboard.press('Tab');
+      expect(await skipLink.evaluate(element => document.activeElement === element)).toBe(true);
       const keyboardOrder = await page.locator(':is(header, main, footer) :is(a[href], button, summary)')
         .evaluateAll(elements => elements.filter(element => element.getClientRects().length).map((element, index) => {
           element.dataset.testTab = String(index);
@@ -96,10 +94,8 @@ browserSuite('Lex 233 consent focus', () => {
         await expectVisibleFocus(page, selector);
       }
 
-      if (await skipLink.count()) {
-        await page.keyboard.press('Shift+Tab');
-        expect(await skipLink.evaluate(element => document.activeElement === element)).toBe(true);
-      }
+      await page.keyboard.press('Shift+Tab');
+      expect(await skipLink.evaluate(element => document.activeElement === element)).toBe(true);
 
       if (width < 900) {
         await page.locator('.menu-toggle').focus();

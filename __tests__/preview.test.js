@@ -22,7 +22,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     for (const [route, file] of routes) {
       const html = read('public' + file);
       expect(html).toContain('name="robots" content="noindex, nofollow, noarchive"');
-      expect(html.match(/<h1>/g)).toHaveLength(1);
+      expect(html.match(/<h1\b[^>]*>/g)).toHaveLength(1);
       expect(html).not.toMatch(/rel="canonical"|(?:href|action|src)="https:\/\/(?:cal\.com\/|wa\.me\/|buy\.stripe\.com\/|go\.hotmart\.com\/|docs\.google\.com\/forms|formsubmit\.co\/ajax)/);
       const translations = Array.from(html.matchAll(/hreflang="(?:pt-BR|en-GB)" href="([^"]+)"/g), match => match[1]);
       expect(translations).toHaveLength(2);
@@ -329,7 +329,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
 
   test('AC-431: only EN Home uses a stable viewport minimum and keeps both Contact navigation links', () => {
     const en = read('en.html');
-    expect(en).toContain('<main class="home-en">');
+    expect(en).toContain('<main id="main-content" tabindex="-1" class="home-en">');
     const closing = en.match(/id="contact">([\s\S]*?)<\/section>/)[1];
     expect(closing).not.toContain('href="/en/contact"');
     expect(closing).toContain('href="/en#services"');
