@@ -132,7 +132,9 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   const serviceCards = lines(mark.hero + 4).map((entry, index) => {
     const [need, name] = entry.split(' → ');
     const legacyId = index === 1 ? (en ? ' id="personal-styling"' : ' id="rediscover"') : en && index === 2 ? ' id="colour-analysis"' : '';
-    return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}" data-reveal><div class="service-label"><span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></div></a></li>`;
+    const nameBreak = name.lastIndexOf(' ') + 1;
+    const label = escape(name.slice(0, nameBreak)) + `<span class="service-arrow">${escape(name.slice(nameBreak))} <span aria-hidden="true">→</span></span>`;
+    return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}" data-reveal><div class="service-label"><span>${escape(need)}</span><strong>${label}</strong></div></a></li>`;
   }).join('');
   const accordions = (blocks, answers = {}) => {
     const entries = [];
@@ -196,7 +198,9 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     } else if (slot === 'occasion' || slot === 'identity') cta = enquiry(label, name);
     else cta = serviceDialog(slot, label);
     const ebookNotice = slot === 'ebook' ? paragraphs([en ? 'Language and final price on Hotmart to be confirmed.' : 'Idioma e preço final na Hotmart a confirmar.']) : '';
-    const heading = `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}`;
+    const heading = slot === 'esf'
+      ? `<p class="eyebrow">${escape(tag.split(' | ').at(-1))}</p><h${level}>${escape(name)}</h${level}><p class="esf-impact">${escape(title)}</p>${paragraphs(intro)}`
+      : `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}`;
     const disclosures = `<div class="disclosures">${accordions(copy)}</div>`;
     const priceCopy = !en && slot === 'esf'
       ? price.split(/(?<=\.)\s+/).map(sentence => `<span>${escape(sentence)}</span>`).join(' ')
@@ -215,20 +219,22 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   const heroCaption = en ? 'Mayara Toledo · Image Consultant' : 'Mayara Toledo · Consultora de imagem';
   const ribbonLabels = ['Sage', 'Powder Blue', 'Blush', 'Champagne', 'Camel', 'Burgundy'];
   const ribbon = en ? ribbonLabels.map(label => `<span class="palette-band"><span>${label}</span></span>`).join('') : '';
-  const homeBody = `<section class="hero" id="top"><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${heroHeading}</h1>
-    <div class="hero-divider" aria-hidden="true"></div>${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
+  const introLabels = en ? /^(Identity|Intention|Confidence and independence)(?=:)/ : /^(Identidade|Intenção|Autonomia)(?=:)/;
+  const introduction = lines(mark.hero + 2).map(line => `<p>${escape(line).replace(introLabels, '<strong>$1</strong>')}</p>`).join('');
+  const homeBody = `<section class="hero" id="top"><div class="hero-copy"><h1>${heroHeading}</h1><p class="eyebrow hero-subtitle">${escape(kicker)}</p>
+    <div class="hero-divider" aria-hidden="true"></div>${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'cta secondary')}</div></div>
     <div class="hero-image">${image(heroPortrait, altPortrait, true)}<span class="hero-caption">${heroCaption}</span></div></section>
     <div class="palette-ribbon" aria-hidden="true">${ribbon}</div>
-    ${en ? `<section class="home-introduction"><div data-reveal><h2>${escape(sourceLine(mark.hero + 1))}</h2>${paragraphs(lines(mark.hero + 2))}</div></section>`
-      : section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)), ' data-reveal')}
+    ${section(sourceLine(mark.hero + 1), introduction, ' class="home-introduction" data-reveal')}
     <section id="services" class="tinted services-hub"><span id="servicos"></span><h2 data-reveal>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
     ${en ? '' : (() => {
-      const [name, descriptor, cta] = lines(133);
-      return `<section class="tinted esf-summary home-highlight"><div data-reveal><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</div>${highlightPortrait}</section>
+      const [heading, descriptor, cta] = lines(133);
+      const [name, impact] = heading.split(' | ');
+      const programLabel = sourceLine(mark.esf + 1).split(' | ').at(-1);
+      return `<section class="tinted esf-summary home-highlight"><div data-reveal><p class="eyebrow">${escape(programLabel)}</p><h2>${escape(name)}</h2><p class="esf-impact">${escape(impact)}</p>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</div>${highlightPortrait}</section>
         <section id="elegancia-sem-frescura" class="esf-offer" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
     })()}
-    <section class="closing${en ? ' home-highlight' : ''}" id="${en ? 'contact' : 'agendamento'}">${en
-      ? `<div>${closing(2)}</div>${contactPortrait}` : closing(2) + link(urls[8], labels[4], 'secondary')}</section>`;
+    <section class="closing home-closing${en ? ' home-highlight' : ''}" id="${en ? 'contact' : 'agendamento'}"><div>${closing(2)}</div>${en ? contactPortrait : ''}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;
@@ -238,8 +244,10 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   const [closingTitle, closingCopy] = history.slice(-2);
   const closingLines = closingCopy.split('\n');
   const [find, talk] = splitCta(closingLines.pop());
+  const training = /^(Minha formação inclui |My training includes )/.test(closingLines[0]) ? closingLines.shift() : '';
+  const trainingBlock = training ? section(en ? 'Professional training' : 'Formação profissional', paragraphs([training]), ' class="about-training"') : '';
   const storyClosing = section(closingTitle, paragraphs(closingLines) + `<div class="actions">${link(home + '#services', find, 'cta')}${enquiry(talk)}</div>`, ' class="story-closing" data-reveal');
-  pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro about-intro"><div class="about-portrait">${image(portrait, altPortrait, true)}</div><div class="about-copy" data-reveal><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs(en ? [aboutIntro] : [aboutIntro, bioIntro])}</div></section>
+  pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro about-intro"><div class="about-portrait">${image(portrait, altPortrait, true)}</div><div class="about-copy" data-reveal><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs(en ? [aboutIntro] : [aboutIntro, bioIntro])}${trainingBlock}</div></section>
     <div class="about-history"><ol class="about-timeline" role="list">${chapters}</ol></div>${storyClosing}`));
   mark.services.forEach((start, index) => {
     const offer = renderOffer(start, (mark.services[index + 1] || (en ? 111 : 112)) - 1, 1, serviceSlots[index]);

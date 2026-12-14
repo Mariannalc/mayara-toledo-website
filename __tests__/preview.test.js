@@ -91,8 +91,8 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   });
 
   test('AC-6: PT and EN share the editorial hero while retaining their portraits', () => {
-    expect(read("preview.css")).toMatch(/\[data-palette=en\] \{[^}]*--hero-position: 50% 0%/);
-    expect(read("preview.css")).toMatch(/:root \{[^}]*--hero-position: 50% 35%/);
+    expect(read("preview.css")).toMatch(/\[data-palette=en\] \{[^}]*--hero-position: 50% 22%/);
+    expect(read("preview.css")).toMatch(/:root \{[^}]*--hero-position: 50% 50%/);
     expect(read("preview.css")).toMatch(/\.hero-image \{[^}]*width: 100%/);
 
 
@@ -233,7 +233,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
       if (!prefix) {
         const services = home.match(/<section id="services"[^>]*>([\s\S]*?)<\/section>/)[1];
         expect(services).not.toMatch(/service-portrait|mayara-en-34\.jpg/);
-        expect(services).toContain('<li id="rediscover"><a href="/redescubra-seu-guarda-roupa" data-reveal><div class="service-label"><span>Tenho peças que adoro, mas não sei como usar.</span><strong>Redescubra seu Guarda-Roupa <span aria-hidden="true">→</span></strong></div></a></li>');
+        expect(services).toContain('<li id="rediscover"><a href="/redescubra-seu-guarda-roupa" data-reveal><div class="service-label"><span>Tenho peças que adoro, mas não sei como usar.</span><strong>Redescubra seu <span class="service-arrow">Guarda-Roupa <span aria-hidden="true">→</span></span></strong></div></a></li>');
       }
       expect(home).not.toContain('mayara-en-44.jpg');
       expect(read(prefix ? 'en-contact.html' : 'contato.html')).toContain('contact-panel');
@@ -284,7 +284,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     const services = home.match(/<section id="services"[^>]*>([\s\S]*?)<\/section>/)[1];
     expect(services).toContain('What would make a difference to you right now?');
     expect(services).not.toMatch(/service-portrait|mayara-en-(34|43)\.jpg/);
-    expect(services).toMatch(/<li id="personal-styling"><a href="\/en\/rediscover-your-wardrobe" data-reveal><div class="service-label">[^]*?Rediscover Your Wardrobe[^]*?<\/div><\/a><\/li>/);
+    expect(services).toMatch(/<li id="personal-styling"><a href="\/en\/rediscover-your-wardrobe" data-reveal><div class="service-label">[^]*?Rediscover Your <span class="service-arrow">Wardrobe <span aria-hidden="true">→<\/span><\/span>[^]*?<\/div><\/a><\/li>/);
     expect(home.match(/\/mayara-en-43\.jpg/g)).toHaveLength(1);
   });
 
@@ -333,7 +333,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(read('en-testimonials.html')).not.toMatch(/\/mayara-en-(34|43)\.jpg/);
   });
 
-  test('AC-431: only EN Home uses a stable viewport minimum and keeps both Contact navigation links', () => {
+  test('Home keeps both Contact navigation links and permits content to size each section', () => {
     const en = read('en.html');
     expect(en).toContain('<main id="main-content" tabindex="-1" class="home-en">');
     const closing = en.match(/id="contact">([\s\S]*?)<\/section>/)[1];
@@ -343,7 +343,8 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(en.match(/href="\/en\/contact"/g)).toHaveLength(2);
     expect(read('en-contact.html')).not.toContain('class="home-en"');
     expect(read('index.html')).not.toContain('class="home-en"');
-    expect(read('preview.css')).toMatch(/100svh\s*-\s*var\(--en-home-header-height/);
+    expect(read('index.html').match(/href="\/contato"/g)).toHaveLength(2);
+    expect(read('preview.css')).not.toMatch(/min-block-size: calc\(100svh - var\(--en-home-header-height/);
     expect(read('preview.js')).toMatch(/new ResizeObserver\(measureHeader\)/);
   });
 
