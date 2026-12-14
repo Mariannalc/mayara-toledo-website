@@ -192,10 +192,10 @@ main:has(> .hero) { padding-top: 0; }
   nav.open { display: flex; max-height: calc(100dvh - 5rem); overflow-y: auto; }
   nav a { border-bottom: 1px solid var(--line); }
   .hero { grid-template-columns: minmax(0, 1fr); min-height: auto; }
-  .hero-image { grid-row: 1; min-height: 0; aspect-ratio: 4 / 3; }
+  .hero-image { grid-row: 1; min-height: 0; aspect-ratio: 3 / 2; }
   [data-palette=en] .hero-image img { object-position: 50% 11%; }
   .hero-image::after, .hero-caption { display: none; }
-  .hero-copy { padding: 1.4rem; gap: .9rem; }
+  .hero-copy { padding: 1.4rem; gap: .75rem; }
   .hero h1 { font-size: clamp(2.7rem, 11.5vw, 3.6rem); }
   .hero-copy p:not(.eyebrow) { font-size: 1rem; line-height: 1.45; }
 }
