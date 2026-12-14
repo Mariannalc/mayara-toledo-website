@@ -14,6 +14,7 @@ buildPreview(output);
 const config = JSON.parse(readFileSync(path.join(output, 'vercel.json'), 'utf8'));
 const routes = new Map(config.rewrites.map(({ source, destination }) => [source, destination]));
 routes.set('/', '/index.html');
+const redirects = new Map(config.redirects.map(({ source, destination }) => [source, destination]));
 const types = {
   '.html': 'text/html; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
@@ -36,6 +37,10 @@ const server = createServer((req, res) => {
 
   try {
     const route = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (redirects.has(route)) {
+      res.writeHead(307, { Location: redirects.get(route) });
+      return res.end();
+    }
     const destination = routes.get(route) || route;
     const directory = path.join(output, 'public');
     const file = path.resolve(directory, '.' + destination);
