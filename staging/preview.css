@@ -193,7 +193,8 @@ main:has(> .hero) { padding-top: 0; }
   nav a { border-bottom: 1px solid var(--line); }
   .hero { grid-template-columns: minmax(0, 1fr); min-height: auto; }
   .hero-image { grid-row: 1; min-height: 0; aspect-ratio: 3 / 2; }
-  [data-palette=en] .hero-image img { object-position: 50% 11%; }
+  [data-palette=pt] .hero-image img { top: -5.5%; height: 105.5%; }
+  [data-palette=en] .hero-image img { object-position: 50% 13%; }
   .hero-image::after, .hero-caption { display: none; }
   .hero-copy { padding: 1.4rem; gap: .75rem; }
   .hero h1 { font-size: clamp(2.7rem, 11.5vw, 3.6rem); }
@@ -486,6 +487,8 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
   .about-intro, .offer.split { grid-template-columns: minmax(0, 1fr); }
   .about-portrait { width: min(100%, 420px); }
   .about-portrait img { max-height: 48vh; }
+  .story-closing .actions { flex-direction: column; align-items: stretch; width: min(100%, 24rem); }
+  .story-closing .cta { justify-content: center; text-align: center; }
   .esf-editorial, .home-highlight { grid-template-columns: minmax(0, 1fr); }
   [data-palette=pt] .esf-detail-panel { padding-inline: .75rem; }
   [data-palette=pt] .esf-investment { padding-inline: .5rem; }
