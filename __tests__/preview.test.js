@@ -18,13 +18,18 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   test('every page has noindex, one H1, reciprocal language links and no live transaction endpoints', () => {
     const config = JSON.parse(read('vercel.json'));
     const routes = new Map([['/', '/index.html'], ...config.rewrites.map(route => [route.source, route.destination])]);
-    expect(routes.size).toBe(28);
+    expect(routes.size).toBe(29);
     for (const [route, file] of routes) {
       const html = read('public' + file);
       expect(html).toContain('name="robots" content="noindex, nofollow, noarchive"');
       expect(html.match(/<h1\b[^>]*>/g)).toHaveLength(1);
       expect(html).not.toMatch(/rel="canonical"|(?:href|action|src)="https:\/\/(?:cal\.com\/|wa\.me\/|buy\.stripe\.com\/|go\.hotmart\.com\/|docs\.google\.com\/forms|formsubmit\.co\/ajax)/);
       const translations = Array.from(html.matchAll(/hreflang="(?:pt-BR|en-GB)" href="([^"]+)"/g), match => match[1]);
+      if (route === '/elegancia-sem-frescura') {
+        expect(translations).toEqual([]);
+        expect(html).toMatch(/class="language" href="\/en"/);
+        continue;
+      }
       expect(translations).toHaveLength(2);
       const other = translations.find(item => item !== route);
       expect(read('public' + routes.get(other))).toContain(`href="${route}"`);
@@ -32,7 +37,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(read('public/robots.txt')).toBe('User-agent: *\nDisallow: /\n');
     expect(config.headers[0].headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' });
     expect(fs.readdirSync(path.join(output, 'public'))).not.toEqual(expect.arrayContaining(['sitemap.xml', 'admin.html']));
-    expect(config.redirects).toContainEqual({ source: '/elegancia-sem-frescura', destination: '/#elegancia-sem-frescura', permanent: false });
+    expect(config.redirects).toContainEqual({ source: '/elegancia-sem-frescura.html', destination: '/elegancia-sem-frescura', permanent: false });
   });
 
   test('experience order, PT-only ESF, approved removal and same-page Capsule options', () => {
@@ -40,9 +45,12 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     const en = read('public/en.html');
     expect(pt.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li\b/g)).toHaveLength(6);
     expect(en.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1].match(/<li\b/g)).toHaveLength(5);
-    expect(en).not.toMatch(/Elegância sem Frescura|complimentary introductory chat/i);
+    expect(en).not.toMatch(/href="\/elegancia-sem-frescura"|complimentary introductory chat/i);
+    const cards = pt.match(/<ol class="service-list">([\s\S]+?)<\/ol>/)[1];
+    expect(cards).toMatch(/href="\/elegancia-sem-frescura"[^>]*>[\s\S]*?Elegância sem/);
     expect(pt).toContain('id="elegancia-sem-frescura"');
-    expect(pt).toContain('<span>Investimento regular: R$ 697,00.</span> <span>Inscrições somente durante lançamentos.</span>');
+    expect(pt).not.toContain('class="esf-editorial"');
+    expect(read('public/elegancia-sem-frescura.html')).toContain('<span>Investimento regular: R$ 697,00.</span> <span>Inscrições somente durante lançamentos.</span>');
     expect(read('public/en-wardrobe-capsule-with-intention.html')).toContain('Essential £99 • Plus £149');
     expect(read('public/capsula-com-intencao.html')).toContain('Essencial R$ 497,00 • Plus R$ 747,00');
     const faq = read('public/en-faq.html');
@@ -106,10 +114,10 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
   });
 
   test('AC-7: PT uses approved simulated destinations and keeps ESF closed by default', () => {
-    const home = read('index.html');
-    expect(home).toMatch(/data-flow="esf" data-destination="https:\/\/docs.google.com\/forms\/d\/e\//);
-    expect(home).toContain('ENTRAR NA LISTA DE ESPERA');
-    expect(home).not.toContain('QUERO FAZER PARTE');
+    const offer = read('elegancia-sem-frescura.html');
+    expect(offer).toMatch(/data-flow="esf" data-destination="https:\/\/docs.google.com\/forms\/d\/e\//);
+    expect(offer).toContain('ENTRAR NA LISTA DE ESPERA');
+    expect(offer).not.toContain('QUERO FAZER PARTE');
     const rediscover = read('redescubra-seu-guarda-roupa.html');
     expect(rediscover).toContain('https://cal.com/mayaratoledo/redescubra-seu-guarda-roupa-gbp');
     const capsule = read('capsula-com-intencao.html');
@@ -126,39 +134,40 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     const alternate = fs.mkdtempSync(path.join(os.tmpdir(), 'mayara-esf-open-'));
     try {
       buildPreview(alternate, undefined, { esfOpen: true });
-      const home = fs.readFileSync(path.join(alternate, 'public/index.html'), 'utf8');
-      expect(home).toMatch(/data-action="esf_enrolment_click" data-destination="https:\/\/go.hotmart.com\/Q108215144O\?dp=1">QUERO FAZER PARTE/);
-      expect(home).not.toContain('ENTRAR NA LISTA DE ESPERA');
-      expect(home).not.toContain('docs.google.com/forms');
+      const offer = fs.readFileSync(path.join(alternate, 'public/elegancia-sem-frescura.html'), 'utf8');
+      expect(offer).toMatch(/data-action="esf_enrolment_click" data-destination="https:\/\/go.hotmart.com\/Q108215144O\?dp=1">QUERO FAZER PARTE/);
+      expect(offer).not.toContain('ENTRAR NA LISTA DE ESPERA');
+      expect(offer).not.toContain('docs.google.com/forms');
     } finally {
       fs.rmSync(alternate, { recursive: true, force: true });
     }
   });
 
-  test('AC-8: testimonials preserve the six official texts and attributions in order', () => {
+  test('AC-8: Home and detail routes share the approved testimonial cards and attributions', () => {
     const verified = [
-      ['depoimentos.html', [
-        '03c9df89f34739ade1bd8258d8cdcc179572400d8899b3a9957ef52dda9c5a4d',
-        '28ac75c8d251bafc79d04d09b375c419257ab2d1bb76bce731a644efc8b3dbce',
-        '224c32a905c760574cfca19d3fdd8bad9ab4f8900dc112dcb8b2b547ab961971',
-      ], ['Ana C. · São Paulo', 'Fernanda M. · Londres', 'Juliana B. · Manchester']],
-      ['en-testimonials.html', [
+      ['depoimentos.html', 'index.html', [
+        'e9305af410b701e5878681163c20898341b454b984997d84899107a5dd9a23ef',
+        '93d7dc5729b41781847faee2d675c236157b1b81ed60f8b84151441ecba8de9a',
+        '52e75d287d3cd252a5e5d9cd5a646848592b94f8368c11398456306460208bf2',
+      ], ['Iniciais a confirmar', 'ALUNA DO ELEGÂNCIA SEM FRESCURA']],
+      ['en-testimonials.html', 'en.html', [
         '2bfdb540d5917ed4410cb31bcd058c80523fc1f62bd4de19086f7549939724bf',
         'da217b193a08d35a585401cd725eff5f2cd0381b40f1fda77cb28a22d70b2eed',
         '5b24695eed3d4cc572f33bb9865693aded510c9d68bfc0b206377c36d3450bc8',
-      ], Array(3).fill('Elegância sem Frescura course participant')],
+      ], ['Initials to be confirmed', 'Elegância sem Frescura course participant']],
     ];
-    for (const [file, hashes, attributions] of verified) {
+    for (const [file, home, hashes, [pending, participant]] of verified) {
       const html = read(file);
       expect(Array.from(html.matchAll(/<blockquote>([^<]+)<\/blockquote>/g), ([, quote]) =>
         createHash('sha256').update(quote.trim().replace(/\s+/g, ' ')).digest('hex')
       )).toEqual(hashes);
-      expect(Array.from(html.matchAll(/<figcaption>([^<]+)<\/figcaption>/g), ([, cite]) => cite)).toEqual(attributions);
+      const cards = page => page.match(/<div class="quotes">[\s\S]+?<\/div>/)[0];
+      expect(cards(read(home))).toEqual(cards(html));
+      expect(Array.from(html.matchAll(/<figcaption><strong>([^<]+)<\/strong> · ([^<]+)<\/figcaption>/g), ([, name, label]) => [name, label]))
+        .toEqual([['MM', participant], ['TC', participant], [pending, participant]]);
     }
     expect(read('en-testimonials.html')).toContain('Testimonials translated from Portuguese.');
     expect(read('depoimentos.html')).toContain('O que você vai levar dessa jornada');
-    expect(read('en.html')).not.toContain('<blockquote>');
-    expect(read('index.html')).not.toContain('<blockquote>');
   });
 
   test('AC-4: the English footer groups approved routes and keeps consent and contact simulation', () => {
@@ -244,7 +253,7 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     for (const file of ['redescubra-seu-guarda-roupa.html', 'en-rediscover-your-wardrobe.html']) {
       expect(read(file)).toMatch(/class="offer-portrait"[^>]*><img src="\/mayara-en-34.jpg"[^>]+fetchpriority="high"/);
     }
-    const pt = read('index.html');
+    const pt = read('elegancia-sem-frescura.html');
     expect(pt.indexOf('class="esf-editorial"')).toBeLessThan(pt.indexOf('class="esf-investment"'));
     expect(pt).toMatch(/class="esf-editorial"[\s\S]+class="esf-investment"[\s\S]+data-open="waitlist"/);
     expect(read('en.html')).not.toContain('esf-editorial');
@@ -301,15 +310,15 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
     expect(panel[1]).toContain('<img src="/mayara-en-43.jpg" alt="Mayara Toledo with colour palette fan" loading="lazy">');
   });
 
-  test('AC-424-1: PT summary places the existing portrait after its anchored CTA', () => {
-    expect(read('index.html')).toMatch(/<section class="[^"]*esf-summary[^"]*"[^>]*>[\s\S]*?href="#elegancia-sem-frescura"[\s\S]*?<img src="\/mayara-en-34.jpg"[^>]*>[\s\S]*?<\/section>\s*<section id="elegancia-sem-frescura"/);
+  test('AC-424-1: PT summary keeps the existing portrait and links to the dedicated offer', () => {
+    expect(read('index.html')).toMatch(/<section class="[^"]*esf-summary[^"]*"[^>]*>[\s\S]*?href="\/elegancia-sem-frescura"[\s\S]*?<img src="\/mayara-en-34.jpg"[^>]*>[\s\S]*?<\/section>/);
     for (const file of ['redescubra-seu-guarda-roupa.html', 'en-rediscover-your-wardrobe.html']) {
       expect(read(file)).toMatch(/class="offer-portrait" data-reveal"><img src="\/mayara-en-34.jpg"/);
     }
   });
 
   test('AC-424-2: the last disclosure and investment share the right panel', () => {
-    const offer = read('index.html').match(/<section id="elegancia-sem-frescura"[^>]*>([\s\S]*?)<\/section>/)[1];
+    const offer = read('elegancia-sem-frescura.html').match(/<section class="esf-offer">([\s\S]*?)<\/section>/)[1];
     expect(offer).toMatch(/class="esf-detail-panel"><div class="disclosures">[\s\S]*<details><summary>Para quem é o Elegância sem Frescura\?<\/summary>[\s\S]*?<\/details><\/div><div class="esf-investment">[\s\S]*?R\$ 697,00[\s\S]*?data-open="waitlist"/);
   });
 

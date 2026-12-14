@@ -350,6 +350,7 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
 .esf-impact { font-weight: 600; }
 .esf-summary { border-block-start: 1px solid var(--gold); }
 .esf-offer { border-block: 1px solid var(--gold); padding-block: 0; }
+.esf-offer h1 { font-size: clamp(2.2rem, 4vw, 4rem); margin: 0 0 .4em; }
 .esf-editorial { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .esf-editorial > div { padding: clamp(1.5rem, 4vw, 4rem); }
 .esf-editorial > div:first-child, .esf-investment { background: var(--wine); color: var(--cream); }
@@ -529,4 +530,20 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
 @keyframes palette-label {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
+}
+
+@media (min-width: 901px) {
+  [data-palette=pt] :is(.hero, .offer, .results-band, .contact-panel, .faq-panel) h1 {
+    font-size: calc(clamp(3rem, 6.2vw, 6rem) * .9);
+    max-width: 18ch;
+  }
+  [data-palette=pt] .esf-offer h1 { font-size: calc(clamp(2.2rem, 4vw, 4rem) * .92); max-width: 18ch; }
+  [data-palette=pt] .hero h1 { font-size: calc(clamp(2.6rem, 4.8vw, 4.4rem) * .92); }
+  [data-palette=pt] :is(.home-introduction, .services-hub, .esf-summary, .results-band, .closing, .story-closing, .related) h2 {
+    font-size: calc(clamp(2.2rem, 4vw, 4rem) * .92);
+  }
+}
+
+@media (min-width: 80em) {
+  [data-palette=pt] .looks-intro h1 { font-size: calc(clamp(3.875rem, 4.5vw, 4.0625rem) * .92); }
 }

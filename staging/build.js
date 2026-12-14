@@ -33,8 +33,7 @@ function buildPreview(output, sources = [
   }
   fs.writeFileSync(path.join(publicDirectory, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
   const aliases = [
-    ['/elegancia-sem-frescura', '/#elegancia-sem-frescura'],
-    ['/elegancia-sem-frescura.html', '/#elegancia-sem-frescura'],
+    ['/elegancia-sem-frescura.html', '/elegancia-sem-frescura'],
     ['/servicos', '/#services'],
     ['/en/services', '/en#services'],
   ];

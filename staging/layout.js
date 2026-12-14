@@ -23,11 +23,12 @@ const ptBookings = {
   rediscover: [booking + 'redescubra-seu-guarda-roupa-gbp', destinations.rediscover[1]],
   capsule: [booking + 'capsula-essencial-gbp', destinations.capsule[1], booking + 'capsula-plus', destinations.capsule[3]],
 };
+const esfRoute = '/elegancia-sem-frescura';
 const esfWaitlist = 'https://docs.google.com/forms/d/e/1FAIpQLScDWMlh1IiJY1N4zyl3zx4ygpZz82zQFltZp9NXgxOcgDOE_g/viewform?usp=publish-editor';
 const esfCheckout = 'https://go.hotmart.com/Q108215144O?dp=1';
 
 const addresses = {
-  pt: ['/', '/sobre-mim', '/looks-com-intencao', '/redescubra-seu-guarda-roupa', '/capsula-com-intencao', '/ocasiao-com-intencao', '/identidade-com-intencao', '/depoimentos', '/contato', '/privacidade', '/termos', '/cancelamento-e-reembolso', '/cookies', '/perguntas-frequentes'],
+  pt: ['/', '/sobre-mim', '/looks-com-intencao', '/redescubra-seu-guarda-roupa', '/capsula-com-intencao', '/ocasiao-com-intencao', '/identidade-com-intencao', '/depoimentos', '/contato', '/privacidade', '/termos', '/cancelamento-e-reembolso', '/cookies', '/perguntas-frequentes', esfRoute],
   en: ['/en', '/en/about', '/en/looks-with-intention', '/en/rediscover-your-wardrobe', '/en/wardrobe-capsule-with-intention', '/en/special-occasion-styling', '/en/identity-with-intention', '/en/testimonials', '/en/contact', '/en/privacy', '/en/terms', '/en/cancellation-and-refunds', '/en/cookies', '/en/faq'],
 };
 const markers = {
@@ -79,7 +80,7 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
   const nav = index => `<header class="top"><a class="brand" href="${home}">Mayara Toledo</a>
     <div class="navigation"><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button>
     <nav id="navigation" aria-label="${en ? 'Main navigation' : 'Navegação principal'}">${menu(index)}</nav>
-    <a class="language" href="${other[index]}" lang="${altLang}" hreflang="${altLang}">${labels[5]}</a></div></header>`;
+    <a class="language" href="${other[index] || other[0]}" lang="${altLang}" hreflang="${altLang}">${labels[5]}</a></div></header>`;
   const socialIcon = content => `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24">${content}</svg>`;
   const instagramIcon = socialIcon('<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>');
   const whatsappIcon = socialIcon('<path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.5L3 21l1.6-4.8a8.5 8.5 0 1 1 15.9-4.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.7 7.5c.5-.3.9-.2 1.1.3l.9 1.9c.1.3-.1.7-.7 1.3.6 1.4 1.6 2.4 3 3 .6-.6 1-.9 1.3-.7l1.9.9c.5.2.6.6.3 1.1-.5 1-1.4 1.4-2.4 1.2-3.2-.6-6-3.4-6.6-6.6-.2-1 .2-1.9 1.2-2.4Z" fill="currentColor"/>');
@@ -95,7 +96,7 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
       ${footerGroup('Explore', [link(urls[1], labels[1]), link(home + '#services', labels[2]), link(urls[7], labels[3]), link(urls[13], 'FAQ'), link(urls[8], labels[4])])}
       ${footerGroup(en ? 'Experiences' : 'Experiências', [
         ...serviceNames.map((name, i) => link(urls[i + 2], name)),
-        ...(en ? [] : [link('/#elegancia-sem-frescura', sourceLine(mark.esf))]),
+        ...(en ? [] : [link(esfRoute, sourceLine(mark.esf))]),
       ])}
     </div>
     <div class="footer-base">
@@ -121,7 +122,7 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}">
-<link rel="alternate" hreflang="${lang}" href="${route}"><link rel="alternate" hreflang="${altLang}" href="${alternate}">
+${alternate ? `<link rel="alternate" hreflang="${lang}" href="${route}"><link rel="alternate" hreflang="${altLang}" href="${alternate}">` : ''}
 <link rel="icon" href="/favicon.svg">
 ${font}
 <link rel="stylesheet" href="/preview.css"><link rel="stylesheet" href="/skip-link.css"><script src="/preview.js" defer></script>
@@ -134,7 +135,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     const legacyId = index === 1 ? (en ? ' id="personal-styling"' : ' id="rediscover"') : en && index === 2 ? ' id="colour-analysis"' : '';
     const nameBreak = name.lastIndexOf(' ') + 1;
     const label = escape(name.slice(0, nameBreak)) + `<span class="service-arrow">${escape(name.slice(nameBreak))} <span aria-hidden="true">→</span></span>`;
-    return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}" data-reveal><div class="service-label"><span>${escape(need)}</span><strong>${label}</strong></div></a></li>`;
+    return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : esfRoute}" data-reveal><div class="service-label"><span>${escape(need)}</span><strong>${label}</strong></div></a></li>`;
   }).join('');
   const accordions = (blocks, answers = {}) => {
     const entries = [];
@@ -221,6 +222,21 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   const ribbon = en ? ribbonLabels.map(label => `<span class="palette-band"><span>${label}</span></span>`).join('') : '';
   const introLabels = en ? /^(Identity|Intention|Confidence and independence)(?=:)/ : /^(Identidade|Intenção|Autonomia)(?=:)/;
   const introduction = lines(mark.hero + 2).map(line => `<p>${escape(line).replace(introLabels, '<strong>$1</strong>')}</p>`).join('');
+  const quotes = en
+    ? Array.from(baseline.matchAll(/<blockquote>([^<]+)<\/blockquote>/g), ([, quote]) => quote)
+    : [
+      'Com o curso, aprendi sobre os diferentes estilos e tecidos, o que observar na hora de comprar e como fazer escolhas mais conscientes. Mudou completamente a minha relação com o meu guarda-roupa e comigo mesma!',
+      'Desde o nosso primeiro encontro, já mudei a forma como escolho o que comprar e o que vestir. Hoje consigo enxergar com mais clareza o que funciona para mim e me sinto mais feliz e confortável com as minhas escolhas para diferentes ocasiões, sem deixar de transmitir a imagem que desejo.',
+      'Que diferença faz ter um guarda-roupa depois de um bom desapego! Sinceramente, só por você ter me feito fazer essa limpa no guarda-roupa, o curso já valeu o investimento. E ainda estou aprendendo tantas outras coisas com você!',
+    ].map(escape);
+  const attribution = ['MM', 'TC', en ? 'Initials to be confirmed' : 'Iniciais a confirmar'];
+  const participant = en ? 'Elegância sem Frescura course participant' : 'ALUNA DO ELEGÂNCIA SEM FRESCURA';
+  const testimonialCards = `<div class="quotes">${quotes.map((quote, index) =>
+    `<figure data-reveal><blockquote>${quote}</blockquote><figcaption><strong>${attribution[index]}</strong> · ${participant}</figcaption></figure>`
+  ).join('')}</div>`;
+  const testimonialNote = en ? `<p>${baseline.match(/<p class="testi-note reveal">([^<]+)<\/p>/)[1]}</p>` : '';
+  const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
+  const esfOffer = en ? null : renderOffer(mark.esf, 129, 1, 'esf');
   const homeBody = `<section class="hero" id="top"><div class="hero-copy"><h1>${heroHeading}</h1><p class="eyebrow hero-subtitle">${escape(kicker)}</p>
     <div class="hero-divider" aria-hidden="true"></div>${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'cta secondary')}</div></div>
     <div class="hero-image">${image(heroPortrait, altPortrait, true)}<span class="hero-caption">${heroCaption}</span></div></section>
@@ -231,11 +247,15 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
       const [heading, descriptor, cta] = lines(133);
       const [name, impact] = heading.split(' | ');
       const programLabel = sourceLine(mark.esf + 1).split(' | ').at(-1);
-      return `<section class="tinted esf-summary home-highlight"><div data-reveal><p class="eyebrow">${escape(programLabel)}</p><h2>${escape(name)}</h2><p class="esf-impact">${escape(impact)}</p>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</div>${highlightPortrait}</section>
-        <section id="elegancia-sem-frescura" class="esf-offer" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
+      return `<section class="tinted esf-summary home-highlight" id="elegancia-sem-frescura"><div data-reveal><p class="eyebrow">${escape(programLabel)}</p><h2>${escape(name)}</h2><p class="esf-impact">${escape(impact)}</p>${paragraphs([descriptor])}${link(esfRoute, splitCta(cta)[0].split(' → ')[0], 'cta')}</div>${highlightPortrait}</section>`;
     })()}
+    ${section(en ? testimonialHeading : labels[3], testimonialCards + testimonialNote, ` class="results-band home-testimonials" id="${en ? 'testimonials' : 'depoimentos'}"`)}
     <section class="closing home-closing${en ? ' home-highlight' : ''}" id="${en ? 'contact' : 'agendamento'}"><div>${closing(2)}</div>${en ? contactPortrait : ''}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
+  if (esfOffer) {
+    pages.push(page(14, esfOffer.name + ' | Mayara Toledo', esfOffer.description,
+      `<section class="esf-offer">${esfOffer.html}</section>`, 'esf'));
+  }
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;
   const chapters = history.slice(0, -2).filter((_, index) => index % 2 === 0).map((title, index) =>
@@ -259,20 +279,13 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
       `<section class="intro offer ${index === 0 ? 'looks-intro' : visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
       <section class="related tinted" data-reveal><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
   });
-  const testimonialPattern = en
-    ? /<blockquote>([^<]+)<\/blockquote>\s*<cite>([^<]+)<\/cite>/g
-    : /<p class="depo-quote">([^<]+)<\/p>\s*<span class="depo-author">([^<]+)<\/span>/g;
-  const testimonials = Array.from(baseline.matchAll(testimonialPattern),
-    ([, quote, cite]) => `<figure data-reveal><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`).join('');
-  const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
   const testimonialLabel = en ? labels[3] : 'Resultados e Depoimentos';
   const benefits = en ? '' : `<ul class="benefits-list">${Array.from(baseline.matchAll(/<p class="result-col-text">([^<]+)<\/p>/g),
     ([, result]) => `<li><div data-reveal>${result}</div></li>`).join('')}</ul>`;
-  const testimonialNote = en ? `<p>${baseline.match(/<p class="testi-note reveal">([^<]+)<\/p>/)[1]}</p>` : '';
   pages.push(page(7, labels[3] + ' | Mayara Toledo', testimonialHeading,
     `<section class="results-band" id="${en ? 'testimonials' : 'resultados'}">
     <div class="results-heading"><div data-reveal><p class="eyebrow">${testimonialLabel}</p><h1>${testimonialHeading}</h1></div>${benefits}</div>
-    <div class="quotes">${testimonials}</div>${testimonialNote}</section>
+    ${testimonialCards}${testimonialNote}</section>
     <section class="closing">${closing(2)}</section>`));
   pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel"><div class="contact-inner" data-reveal><div>${closing(1)}</div>${contactPortrait}</div></section>`));
   mark.legal.forEach(([start, end], index) => {
