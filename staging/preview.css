@@ -397,7 +397,7 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
 [data-palette=pt] .results-heading h1 { color: var(--cream); }
 [data-palette=pt] .results-band .eyebrow, [data-palette=pt] .benefits-list li::marker { color: #e6c98d; }
 .results-band + .closing { border-block-start: 1px solid var(--gold); }
-.quotes { --quote-size: clamp(1.2rem, 2vw, 1.45rem); gap: clamp(1rem, 2.2vw, 2rem); margin-block: clamp(2rem, 4vw, 4rem) 1.5rem; }
+.quotes { --quote-size: clamp(1.3rem, 2vw, 1.55rem); gap: clamp(1rem, 2.2vw, 2rem); margin-block: clamp(2rem, 4vw, 4rem) 1.5rem; }
 .quotes figure {
   background: var(--cream);
   color: var(--ink);
@@ -407,7 +407,7 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
   flex-direction: column;
 }
 .quotes blockquote { font-size: var(--quote-size); font-style: italic; line-height: 1.5; }
-.quotes figcaption { font-size: calc(var(--quote-size) * .85); margin-block-start: auto; color: var(--gold-text); text-transform: uppercase; letter-spacing: .13em; }
+.quotes figcaption { font-size: calc(var(--quote-size) * .75); margin-block-start: auto; color: var(--gold-text); text-transform: uppercase; letter-spacing: .08em; }
 .faq-panel { background: #f5eae4; }
 .faq-inner { width: min(100%, 800px); margin-inline: auto; }
 .faq-inner details { max-width: none; }
