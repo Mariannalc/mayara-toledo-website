@@ -244,8 +244,8 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     const excerpt = quote.match(/^".+?[.!?](?= )/)?.[0];
     const attribution = en ? participant : ptParticipant;
     return `<div class="testimonial-card" data-reveal>
-      <figure><blockquote${quoteLanguage}>${excerpt ? excerpt + ' …"' : quote}</blockquote><figcaption>${attribution}</figcaption></figure>
-      <button type="button" class="cta secondary" aria-haspopup="dialog" aria-controls="${id}" aria-label="${readTestimonial} ${index + 1}" data-open="${id}">${readTestimonial}</button>
+      <figure><blockquote${quoteLanguage}>${excerpt ? excerpt.replace(/\.$/, '') + ' …"' : quote}</blockquote><figcaption>${attribution}</figcaption></figure>
+      <button type="button" class="cta" aria-haspopup="dialog" aria-controls="${id}" aria-label="${readTestimonial} ${index + 1}" data-open="${id}">${readTestimonial}</button>
       <dialog class="testimonial-dialog" id="${id}" aria-labelledby="${id}-title">
         <button type="button" class="dialog-close" data-close aria-label="${en ? 'Close' : 'Fechar'}">×</button>
         <h2 id="${id}-title">${testimonialTitle}</h2>
