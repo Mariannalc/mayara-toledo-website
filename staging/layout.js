@@ -289,10 +289,15 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel"><div class="contact-inner" data-reveal><div>${closing(1)}</div>${contactPortrait}</div></section>`));
   mark.legal.forEach(([start, end], index) => {
     const [title, ...body] = range(start, end);
+    const controller = en ? 'Controller' : 'Responsável';
+    const policyBody = index === 0 ? body.map(paragraph => paragraph.replace(
+      `${controller}: Mayara Toledo,`,
+      `${controller}: Mayara Cristina de Oliveira Toledo,`,
+    )) : body;
     const digital = index === 1 ? `<h2>${escape(sourceLine(mark.digital))}</h2>${paragraphs([sourceLine(mark.digital + 1)])}` : '';
     // These text-only pages need an in-content stop after the skip link.
     pages.push(page(index + 9, title + ' | Mayara Toledo', title, `<section class="intro legal"><h1 tabindex="0">${escape(title)}</h1>
-      ${paragraphs(body)}${digital}</section>`));
+      ${paragraphs(policyBody)}${digital}</section>`));
   });
   pages.push(page(13, faqTitle + ' | Mayara Toledo', faqTitle, `<section class="intro faq-panel"><div class="faq-inner"><h1>${escape(faqTitle)}</h1>${accordions(faq, faqAnswers)}</div></section>`));
   return pages;
