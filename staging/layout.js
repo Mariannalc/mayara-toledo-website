@@ -222,17 +222,37 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   const ribbon = en ? ribbonLabels.map(label => `<span class="palette-band"><span>${label}</span></span>`).join('') : '';
   const introLabels = en ? /^(Identity|Intention|Confidence and independence)(?=:)/ : /^(Identidade|Intenção|Autonomia)(?=:)/;
   const introduction = lines(mark.hero + 2).map(line => `<p>${escape(line).replace(introLabels, '<strong>$1</strong>')}</p>`).join('');
-  const quotes = en
-    ? Array.from(baseline.matchAll(/<blockquote>([^<]+)<\/blockquote>/g), ([, quote]) => quote)
-    : [
-      'Com o curso, aprendi sobre os diferentes estilos e tecidos, o que observar na hora de comprar e como fazer escolhas mais conscientes. Mudou completamente a minha relação com o meu guarda-roupa e comigo mesma!',
-      'Desde o nosso primeiro encontro, já mudei a forma como escolho o que comprar e o que vestir. Hoje consigo enxergar com mais clareza o que funciona para mim e me sinto mais feliz e confortável com as minhas escolhas para diferentes ocasiões, sem deixar de transmitir a imagem que desejo.',
-      'Que diferença faz ter um guarda-roupa depois de um bom desapego! Sinceramente, só por você ter me feito fazer essa limpa no guarda-roupa, o curso já valeu o investimento. E ainda estou aprendendo tantas outras coisas com você!',
-    ].map(escape);
-  const participant = en ? 'Elegância sem Frescura course participant' : 'ALUNA DO ELEGÂNCIA SEM FRESCURA';
-  const testimonialCards = `<div class="quotes">${quotes.map(quote =>
+  const englishBaseline = en ? baseline : fs.readFileSync(path.join(root, 'en.html'), 'utf8');
+  const englishTestimonials = Array.from(
+    englishBaseline.matchAll(/<blockquote>([^<]+)<\/blockquote>\s*<cite>([^<]+)<\/cite>/g),
+    ([, quote, participant]) => ({ quote, participant })
+  );
+  const ptParticipant = 'ALUNA DO ELEGÂNCIA SEM FRESCURA';
+  const detailTestimonials = en ? englishTestimonials : [
+    'Com o curso, aprendi sobre os diferentes estilos e tecidos, o que observar na hora de comprar e como fazer escolhas mais conscientes. Mudou completamente a minha relação com o meu guarda-roupa e comigo mesma!',
+    'Desde o nosso primeiro encontro, já mudei a forma como escolho o que comprar e o que vestir. Hoje consigo enxergar com mais clareza o que funciona para mim e me sinto mais feliz e confortável com as minhas escolhas para diferentes ocasiões, sem deixar de transmitir a imagem que desejo.',
+    'Que diferença faz ter um guarda-roupa depois de um bom desapego! Sinceramente, só por você ter me feito fazer essa limpa no guarda-roupa, o curso já valeu o investimento. E ainda estou aprendendo tantas outras coisas com você!',
+  ].map(quote => ({ quote: escape(quote), participant: ptParticipant }));
+  const testimonialCards = `<div class="quotes">${detailTestimonials.map(({ quote, participant }) =>
     `<figure data-reveal><blockquote>${quote}</blockquote><figcaption>${participant}</figcaption></figure>`
   ).join('')}</div>`;
+  const readTestimonial = en ? 'Read full testimonial' : 'Ler depoimento completo';
+  const testimonialTitle = en ? 'Testimonial' : 'Depoimento';
+  const quoteLanguage = en ? '' : ' lang="en-GB"';
+  const homeTestimonials = `<div class="quotes">${englishTestimonials.map(({ quote, participant }, index) => {
+    const id = `testimonial-dialog-${index + 1}`;
+    const excerpt = quote.match(/^".+?[.!?](?= )/)?.[0];
+    const attribution = en ? participant : ptParticipant;
+    return `<div class="testimonial-card" data-reveal>
+      <figure><blockquote${quoteLanguage}>${excerpt ? excerpt + ' …"' : quote}</blockquote><figcaption>${attribution}</figcaption></figure>
+      <button type="button" class="cta secondary" aria-haspopup="dialog" aria-controls="${id}" aria-label="${readTestimonial} ${index + 1}" data-open="${id}">${readTestimonial}</button>
+      <dialog class="testimonial-dialog" id="${id}" aria-labelledby="${id}-title">
+        <button type="button" class="dialog-close" data-close aria-label="${en ? 'Close' : 'Fechar'}">×</button>
+        <h2 id="${id}-title">${testimonialTitle}</h2>
+        <figure><blockquote${quoteLanguage}>${quote}</blockquote><figcaption>${attribution}</figcaption></figure>
+      </dialog>
+    </div>`;
+  }).join('')}</div>`;
   const testimonialNote = en ? `<p>${baseline.match(/<p class="testi-note reveal">([^<]+)<\/p>/)[1]}</p>` : '';
   const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
   const esfOffer = en ? null : renderOffer(mark.esf, 129, 1, 'esf');
@@ -248,7 +268,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
       const programLabel = sourceLine(mark.esf + 1).split(' | ').at(-1);
       return `<section class="tinted esf-summary home-highlight" id="elegancia-sem-frescura"><div data-reveal><p class="eyebrow">${escape(programLabel)}</p><h2>${escape(name)}</h2><p class="esf-impact">${escape(impact)}</p>${paragraphs([descriptor])}${link(esfRoute, splitCta(cta)[0].split(' → ')[0], 'cta')}</div>${highlightPortrait}</section>`;
     })()}
-    ${section(en ? testimonialHeading : labels[3], testimonialCards + testimonialNote, ` class="results-band home-testimonials" id="${en ? 'testimonials' : 'depoimentos'}"`)}
+    ${section(en ? testimonialHeading : labels[3], homeTestimonials + testimonialNote, ` class="results-band home-testimonials" id="${en ? 'testimonials' : 'depoimentos'}"`)}
     <section class="closing home-closing${en ? ' home-highlight' : ''}" id="${en ? 'contact' : 'agendamento'}"><div>${closing(2)}</div>${en ? contactPortrait : ''}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   if (esfOffer) {

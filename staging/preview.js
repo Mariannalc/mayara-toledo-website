@@ -237,7 +237,11 @@
 
   document.querySelectorAll('[data-open]').forEach(trigger => {
     const dialog = document.getElementById(trigger.dataset.open);
-    const form = dialog.querySelector('form');
+    trigger.addEventListener('click', () => dialog.showModal());
+    dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => trigger.focus());
+    const form = dialog.querySelector('form[data-flow]');
+    if (!form) return;
     const service = form.dataset.flow;
     const currency = form.elements.currency;
     const plan = form.elements.plan;
@@ -260,9 +264,6 @@
       if (plan && query.get('plan') === 'plus') plan.value = '1';
       updatePrice();
     }
-    trigger.addEventListener('click', () => dialog.showModal());
-    dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => trigger.focus());
     if (currency) form.addEventListener('change', event => {
       if (event.target !== currency && event.target !== plan) return;
       updatePrice();
