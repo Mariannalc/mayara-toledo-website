@@ -328,6 +328,7 @@ main:has(> .hero) { padding-top: 0; }
 .service-portrait img, .offer-portrait img { object-fit: cover; object-position: center top; }
 .service-portrait img { aspect-ratio: 4 / 5; max-height: 26rem; }
 .offer-portrait img { aspect-ratio: 4 / 5; }
+.offer-portrait img[src="/mayara-en-34.jpg"] { object-position: 49% 6%; }
 .service-portrait::after, .offer-portrait::after {
   content: '';
   position: absolute;
@@ -396,7 +397,7 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
 [data-palette=pt] .results-heading h1 { color: var(--cream); }
 [data-palette=pt] .results-band .eyebrow, [data-palette=pt] .benefits-list li::marker { color: #e6c98d; }
 .results-band + .closing { border-block-start: 1px solid var(--gold); }
-.quotes { gap: clamp(1rem, 2.2vw, 2rem); margin-block: clamp(2rem, 4vw, 4rem) 1.5rem; }
+.quotes { --quote-size: clamp(1.2rem, 2vw, 1.45rem); gap: clamp(1rem, 2.2vw, 2rem); margin-block: clamp(2rem, 4vw, 4rem) 1.5rem; }
 .quotes figure {
   background: var(--cream);
   color: var(--ink);
@@ -405,8 +406,8 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
   display: flex;
   flex-direction: column;
 }
-.quotes blockquote { font-size: clamp(1.2rem, 2vw, 1.45rem); font-style: italic; line-height: 1.5; }
-.quotes figcaption { margin-block-start: auto; color: var(--gold-text); text-transform: uppercase; letter-spacing: .13em; }
+.quotes blockquote { font-size: var(--quote-size); font-style: italic; line-height: 1.5; }
+.quotes figcaption { font-size: calc(var(--quote-size) * .85); margin-block-start: auto; color: var(--gold-text); text-transform: uppercase; letter-spacing: .13em; }
 .faq-panel { background: #f5eae4; }
 .faq-inner { width: min(100%, 800px); margin-inline: auto; }
 .faq-inner details { max-width: none; }
@@ -494,6 +495,7 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
   [data-palette=pt] .esf-detail-panel { padding-inline: .75rem; }
   [data-palette=pt] .esf-investment { padding-inline: .5rem; }
   .service-portrait img, .offer-portrait img { max-height: 46vh; }
+  .offer-portrait img[src="/mayara-en-34.jpg"] { object-position: 49% 10%; }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-palette=pt] { --reveal-duration: 650ms; --reveal-travel: 14px; }
@@ -546,4 +548,37 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
 
 @media (min-width: 80em) {
   [data-palette=pt] .looks-intro h1 { font-size: calc(clamp(3.875rem, 4.5vw, 4.0625rem) * .92); }
+}
+
+@media (min-width: 901px) {
+  [data-palette=pt] .hero-compact {
+    --hero-available-height: calc(100svh - var(--measured-header-height, var(--header-height)));
+    padding-block-start: var(--measured-header-height, var(--header-height));
+    min-height: 100svh;
+  }
+  [data-palette=pt] .hero-compact .hero-copy {
+    justify-content: flex-start;
+    padding: 28px clamp(2rem, 4vw, 4rem);
+    gap: 10px;
+  }
+  [data-palette=pt] .hero-compact h1 {
+    font-size: clamp(3rem, 4.1vw, 3.5rem);
+    line-height: 1.08;
+    max-width: none;
+  }
+  .hero-compact .hero-copy p:not(.eyebrow) { font-size: 1rem; line-height: 1.48; }
+  .hero-compact .hero-copy p + p { margin-block-start: 4px; }
+  .hero-compact .actions { margin-block: 4px 0; }
+  .hero-compact .hero-image {
+    min-height: max(15rem, var(--hero-available-height));
+    aspect-ratio: auto;
+    background: var(--wine);
+  }
+  [data-palette=pt] .hero-compact .hero-image img {
+    inset: 20px;
+    width: calc(100% - 40px);
+    height: calc(100% - 40px);
+    object-position: 50% 50%;
+  }
+  .hero-compact .hero-image::after { inset: 20px; }
 }

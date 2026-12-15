@@ -61,6 +61,18 @@
     new ResizeObserver(measureHeader).observe(header);
   }
 
+  const homeHero = !english && document.querySelector('main > .hero');
+  if (homeHero) {
+    const measureHero = () => {
+      const headerHeight = header.getBoundingClientRect().height;
+      homeHero.style.setProperty('--measured-header-height', `${headerHeight}px`);
+      homeHero.classList.toggle('hero-compact', document.documentElement.clientHeight - headerHeight <= 720);
+    };
+    measureHero();
+    window.addEventListener('resize', measureHero);
+    if ('ResizeObserver' in window) new ResizeObserver(measureHero).observe(header);
+  }
+
   if ('IntersectionObserver' in window) {
     const observeEntrance = (threshold, rootMargin) => new IntersectionObserver((entries, observer) => {
       for (const entry of entries) {

@@ -149,22 +149,22 @@ const hasPrivateInputs = process.env.MAYARA_PREVIEW_PT_DOCX && process.env.MAYAR
         'e9305af410b701e5878681163c20898341b454b984997d84899107a5dd9a23ef',
         '93d7dc5729b41781847faee2d675c236157b1b81ed60f8b84151441ecba8de9a',
         '52e75d287d3cd252a5e5d9cd5a646848592b94f8368c11398456306460208bf2',
-      ], ['Iniciais a confirmar', 'ALUNA DO ELEGÂNCIA SEM FRESCURA']],
+      ], 'ALUNA DO ELEGÂNCIA SEM FRESCURA'],
       ['en-testimonials.html', 'en.html', [
         '2bfdb540d5917ed4410cb31bcd058c80523fc1f62bd4de19086f7549939724bf',
         'da217b193a08d35a585401cd725eff5f2cd0381b40f1fda77cb28a22d70b2eed',
         '5b24695eed3d4cc572f33bb9865693aded510c9d68bfc0b206377c36d3450bc8',
-      ], ['Initials to be confirmed', 'Elegância sem Frescura course participant']],
+      ], 'Elegância sem Frescura course participant'],
     ];
-    for (const [file, home, hashes, [pending, participant]] of verified) {
+    for (const [file, home, hashes, participant] of verified) {
       const html = read(file);
       expect(Array.from(html.matchAll(/<blockquote>([^<]+)<\/blockquote>/g), ([, quote]) =>
         createHash('sha256').update(quote.trim().replace(/\s+/g, ' ')).digest('hex')
       )).toEqual(hashes);
       const cards = page => page.match(/<div class="quotes">[\s\S]+?<\/div>/)[0];
       expect(cards(read(home))).toEqual(cards(html));
-      expect(Array.from(html.matchAll(/<figcaption><strong>([^<]+)<\/strong> · ([^<]+)<\/figcaption>/g), ([, name, label]) => [name, label]))
-        .toEqual([['MM', participant], ['TC', participant], [pending, participant]]);
+      expect(Array.from(html.matchAll(/<figcaption>([^<]+)<\/figcaption>/g), ([, label]) => label))
+        .toEqual(Array(3).fill(participant));
     }
     expect(read('en-testimonials.html')).toContain('Testimonials translated from Portuguese.');
     expect(read('depoimentos.html')).toContain('O que você vai levar dessa jornada');

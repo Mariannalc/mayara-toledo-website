@@ -229,10 +229,9 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
       'Desde o nosso primeiro encontro, já mudei a forma como escolho o que comprar e o que vestir. Hoje consigo enxergar com mais clareza o que funciona para mim e me sinto mais feliz e confortável com as minhas escolhas para diferentes ocasiões, sem deixar de transmitir a imagem que desejo.',
       'Que diferença faz ter um guarda-roupa depois de um bom desapego! Sinceramente, só por você ter me feito fazer essa limpa no guarda-roupa, o curso já valeu o investimento. E ainda estou aprendendo tantas outras coisas com você!',
     ].map(escape);
-  const attribution = ['MM', 'TC', en ? 'Initials to be confirmed' : 'Iniciais a confirmar'];
   const participant = en ? 'Elegância sem Frescura course participant' : 'ALUNA DO ELEGÂNCIA SEM FRESCURA';
-  const testimonialCards = `<div class="quotes">${quotes.map((quote, index) =>
-    `<figure data-reveal><blockquote>${quote}</blockquote><figcaption><strong>${attribution[index]}</strong> · ${participant}</figcaption></figure>`
+  const testimonialCards = `<div class="quotes">${quotes.map(quote =>
+    `<figure data-reveal><blockquote>${quote}</blockquote><figcaption>${participant}</figcaption></figure>`
   ).join('')}</div>`;
   const testimonialNote = en ? `<p>${baseline.match(/<p class="testi-note reveal">([^<]+)<\/p>/)[1]}</p>` : '';
   const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
