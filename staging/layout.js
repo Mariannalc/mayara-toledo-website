@@ -290,10 +290,15 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   mark.legal.forEach(([start, end], index) => {
     const [title, ...body] = range(start, end);
     const controller = en ? 'Controller' : 'Responsável';
-    const policyBody = index === 0 ? body.map(paragraph => paragraph.replace(
-      `${controller}: Mayara Toledo,`,
-      `${controller}: Mayara Cristina de Oliveira Toledo,`,
-    )) : body;
+    // Keep the registered address blank until Mayara confirms a commercial one; never surface a residential address.
+    const addressToken = en ? '[contact address]' : '[endereço de contato]';
+    const addressPending = en ? '[address to be defined]' : '[endereço a definir]';
+    const policyBody = index === 0 ? body.map(paragraph => paragraph
+      .replace(
+        `${controller}: Mayara Toledo,`,
+        `${controller}: Mayara Cristina de Oliveira Toledo,`,
+      )
+      .replace(addressToken, addressPending)) : body;
     const digital = index === 1 ? `<h2>${escape(sourceLine(mark.digital))}</h2>${paragraphs([sourceLine(mark.digital + 1)])}` : '';
     // These text-only pages need an in-content stop after the skip link.
     pages.push(page(index + 9, title + ' | Mayara Toledo', title, `<section class="intro legal"><h1 tabindex="0">${escape(title)}</h1>
