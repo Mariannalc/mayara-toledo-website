@@ -43,6 +43,17 @@
   if (choice === 'granted') gtag('consent', 'update', preferences(choice));
   consent.hidden = choice === 'granted' || choice === 'denied';
 
+  // Real GA4 (gtag), gated by the consent mode set above: default denied, so GA4
+  // sets no cookies and only collects once analytics is granted in the banner.
+  const GA_ID = 'G-4T1E047PSQ';
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+  const gaScript = document.createElement('script');
+  gaScript.async = true;
+  gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(gaScript);
+  const ga = (name, params = {}) => gtag('event', name, { page_path: location.pathname, ...params });
+
   function track(event, fields = {}) {
     if (choice === 'granted') dataLayer.push({
       event, language: document.documentElement.lang, environment: 'preview', ...fields,
@@ -219,9 +230,15 @@
   document.querySelectorAll('[data-action]').forEach(button => {
     button.addEventListener('click', () => {
       track(button.dataset.action, serviceView ? { service: serviceView.dataset.service } : {});
+      if (button.dataset.action === 'contact_click') ga('whatsapp_click');
       notify(button.dataset.destination);
     });
   });
+  // GA4 conversion events: email (mailto) and language switch.
+  document.querySelectorAll('a[href^="mailto:"]').forEach(link =>
+    link.addEventListener('click', () => ga('email_click')));
+  const languageLink = document.querySelector('.language');
+  if (languageLink) languageLink.addEventListener('click', () => ga('language_switch', { to: english ? 'pt-BR' : 'en-GB' }));
 
   document.querySelectorAll('[data-open]').forEach(trigger => {
     const dialog = document.getElementById(trigger.dataset.open);
@@ -248,7 +265,10 @@
       if (plan && query.get('plan') === 'plus') plan.value = '1';
       updatePrice();
     }
-    trigger.addEventListener('click', () => dialog.showModal());
+    trigger.addEventListener('click', () => {
+      if (service === 'ebook') ga('ebook_cta_click');
+      dialog.showModal();
+    });
     dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => trigger.focus());
     if (currency) form.addEventListener('change', event => {
