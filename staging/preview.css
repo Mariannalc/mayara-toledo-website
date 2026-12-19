@@ -339,8 +339,6 @@ main:has(> .hero) { padding-top: 0; }
 .service-portrait img, .offer-portrait img { object-fit: cover; object-position: center top; }
 .service-portrait img { aspect-ratio: 4 / 5; max-height: 26rem; }
 .offer-portrait img { aspect-ratio: 4 / 5; }
-/* (5) this portrait sits flush to the bottom */
-.offer-portrait img[src="/mayara-en-34.jpg"] { object-position: bottom; }
 .service-portrait::after, .offer-portrait::after {
   content: '';
   position: absolute;
