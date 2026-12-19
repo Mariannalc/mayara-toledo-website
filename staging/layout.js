@@ -217,13 +217,12 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
         ${button(label)}</form></dialog>`;
     } else if (slot === 'occasion' || slot === 'identity') cta = enquiry(label, name);
     else cta = serviceDialog(slot, label);
-    const ebookNotice = slot === 'ebook' ? paragraphs([en ? 'Language and final price on Hotmart to be confirmed.' : 'Idioma e preço final na Hotmart a confirmar.']) : '';
     const heading = `<p class="eyebrow">${escape(tag)}</p><h${level}>${escape(title)}</h${level}>${paragraphs(intro)}`;
     const disclosures = `<div class="disclosures">${accordions(copy)}</div>`;
     const priceCopy = !en && slot === 'esf'
       ? price.split(/(?<=\.)\s+/).map(sentence => `<span>${escape(sentence)}</span>`).join(' ')
       : escape(price);
-    const investment = `<p class="price" data-reveal>${priceCopy}</p>${ebookNotice}${cta}`;
+    const investment = `<p class="price" data-reveal>${priceCopy}</p>${cta}`;
     const html = slot === 'esf'
       ? `<div class="esf-editorial"><div data-reveal>${heading}</div><div class="esf-detail-panel">${disclosures}<div class="esf-investment">${investment}</div></div></div>`
       : heading + disclosures + investment;
