@@ -160,7 +160,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     <p class="close-lead">${escape(closeLead)}</p>
     <p class="close-body">${escape(closeBody)}</p>
     <p class="close-local">${escape(closeLocal)}</p>
-    <div class="actions close-actions">${action('contact_click', whatsLabel, whatsapp)}<a class="cta secondary" href="mailto:bymayatoledo@gmail.com">${escape(emailLabel)}</a></div></div>`;
+    <div class="actions close-actions">${action('contact_click', whatsLabel, whatsapp)}<a class="cta" href="mailto:bymayatoledo@gmail.com">${escape(emailLabel)}</a></div></div>`;
   const highlightPortrait = `<div class="offer-portrait" data-reveal>${image('mayara-en-34.jpg', altPortrait)}</div>`;
   const contactPortrait = `<div class="offer-portrait" data-reveal>${image('mayara-en-43.jpg', 'Mayara Toledo with colour palette fan')}</div>`;
   const faq = range(mark.faq[0] + 1, mark.faq[1]);
@@ -298,7 +298,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     <div class="results-heading"><div data-reveal><p class="eyebrow">${testimonialLabel}</p><h1>${testimonialHeading}</h1></div>${benefits}</div>
     <div class="quotes">${testimonials}</div>${testimonialNote}</section>
     <section class="closing">${closing(2)}</section>`));
-  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel"><div class="contact-inner" data-reveal><div>${closing(1)}</div>${contactPortrait}</div></section>`));
+  pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel">${closing(1)}</section>`));
   mark.legal.forEach(([start, end], index) => {
     const [title, ...rawBody] = range(start, end);
     // Standardize the address placeholder (no residential address is ever shown).
