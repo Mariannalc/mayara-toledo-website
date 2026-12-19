@@ -165,9 +165,11 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   const serviceCards = lines(mark.hero + 4).map((entry, index) => {
     const [need, name] = entry.split(' → ');
     const esfCard = index === 5;
+    const ebookCard = index === 0;
     const legacyId = index === 1 ? (en ? ' id="personal-styling"' : ' id="rediscover"') : en && index === 2 ? ' id="colour-analysis"' : '';
     const href = esfCard ? '/ESF' : urls[index + 2];
-    const flag = esfCard ? `<span class="service-flag">${en ? 'Signature programme' : 'Programa Autoral'}</span>` : '';
+    const flag = esfCard ? `<span class="service-flag">${en ? 'Signature programme' : 'Programa Autoral'}</span>`
+      : ebookCard ? '<span class="service-flag ebook-flag">E-book</span>' : '';
     const nameBreak = name.lastIndexOf(' ') + 1;
     const nameLabel = escape(name.slice(0, nameBreak)) + `<span class="service-arrow">${escape(name.slice(nameBreak))} <span aria-hidden="true">→</span></span>`;
     return `<li${legacyId}${esfCard ? ' class="esf-featured"' : ''}><a href="${href}" data-reveal><div class="service-label">${flag}<span class="service-need">${escape(need)}</span><strong>${nameLabel}</strong></div></a></li>`;
@@ -256,7 +258,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     const html = slot === 'esf'
       ? `<div class="esf-editorial"><div data-reveal>${heading}</div><div class="esf-detail-panel">${disclosures}<div class="esf-investment">${investment}</div></div></div>`
       : heading + disclosures + investment;
-    return { name, description: intro[0], html };
+    return { name, description: intro[0], html, heading, cta, disclosures, priceCopy };
   }
 
   const [homeTitle, homeDescription] = seo(mark.seo);
@@ -319,7 +321,8 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
       ? (en ? 'Mayara Toledo holding colour analysis drapes' : 'Mayara Toledo com tecidos de análise de coloração')
       : altPortrait, true)}</div>` : '';
     pages.push(page(index + 2, offer.name + ' | Mayara Toledo', offer.description,
-      `<section class="intro offer ${index === 0 ? 'looks-intro' : visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
+      `<section class="intro offer offer-first ${index === 0 ? 'looks-intro' : visual ? 'split' : ''}"><div class="offer-fold-copy" data-reveal>${offer.heading}${offer.cta}</div>${visual}</section>
+      <section class="offer-detail"><div class="offer-detail-inner" data-reveal>${offer.disclosures}<p class="price">${offer.priceCopy}</p></div></section>
       <section class="related tinted" data-reveal><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
   });
   const benefits = en ? '' : `<ul class="benefits-list">${Array.from(baseline.matchAll(/<p class="result-col-text">([^<]+)<\/p>/g),
@@ -354,23 +357,23 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
       'Você aprende no seu ritmo, mas não caminha sozinha',
       'Para quem é o Elegância sem Frescura?',
     ];
-    const esfBody = `<section class="intro offer esf-page"><div data-reveal>
+    const esfBody = `<section class="intro offer offer-first esf-page"><div class="offer-fold-copy" data-reveal>
       <p class="eyebrow">Programa autoral</p>
       <h1>Elegância sem Frescura</h1>
       <p class="esf-impact">Vista-se de quem você é, não de quem esperam que você seja.</p>
-      ${paragraphs([
-        'Ter muitas roupas não significa ter facilidade para se vestir. O Elegância sem Frescura foi criado para ajudar você a olhar para o guarda-roupa com mais clareza e construir uma imagem que acompanhe sua vida.',
-        'Um programa prático em português, com mais de três horas de aulas gravadas, quatro módulos, exercícios e materiais em PDF, três encontros ao vivo em grupo e seis meses de acesso pela Hotmart. Conteúdo liberado progressivamente.',
-      ])}
-      <ul class="esf-topics">${esfTopics.map(topic => `<li>${escape(topic)}</li>`).join('')}</ul>
-      <p class="price">Investimento regular: R$ 697,00.</p>
-      <p class="esf-note">Inscrições somente durante lançamentos.</p>
+      ${paragraphs(['Ter muitas roupas não significa ter facilidade para se vestir. O Elegância sem Frescura foi criado para ajudar você a olhar para o guarda-roupa com mais clareza e construir uma imagem que acompanhe sua vida.'])}
       <button type="button" class="cta" data-open="waitlist">ENTRAR NA LISTA DE ESPERA</button>
       <dialog id="waitlist" aria-labelledby="waitlist-title"><form data-flow="esf" data-destination="${esfWaitlist}">
         <button type="button" class="dialog-close" data-close aria-label="Fechar">×</button>
         <h2 id="waitlist-title">Entrar na lista de espera</h2><p>${escape(waitNotice.replace(' [link de privacidade].', ''))} ${link(urls[9], legalNames[0])}.</p>
         <label><input type="checkbox" required> ${escape(waitOptin.replace(/^\[ \] /, ''))}</label>
         ${button('Entrar na lista de espera')}</form></dialog>
+    </div></section>
+    <section class="offer-detail"><div class="offer-detail-inner" data-reveal>
+      ${paragraphs(['Um programa prático em português, com mais de três horas de aulas gravadas, quatro módulos, exercícios e materiais em PDF, três encontros ao vivo em grupo e seis meses de acesso pela Hotmart. Conteúdo liberado progressivamente.'])}
+      <ul class="esf-topics">${esfTopics.map(topic => `<li>${escape(topic)}</li>`).join('')}</ul>
+      <p class="price">Investimento regular: R$ 697,00.</p>
+      <p class="esf-note">Inscrições somente durante lançamentos.</p>
     </div></section>`;
     pages.push(page(14, 'Elegância sem Frescura | Mayara Toledo', 'Vista-se de quem você é, não de quem esperam que você seja.', esfBody, 'esf'));
   }
