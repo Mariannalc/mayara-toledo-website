@@ -215,12 +215,15 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   const heroCaption = en ? 'Mayara Toledo · Image Consultant' : 'Mayara Toledo · Consultora de imagem';
   const ribbonLabels = ['Sage', 'Powder Blue', 'Blush', 'Champagne', 'Camel', 'Burgundy'];
   const ribbon = en ? ribbonLabels.map(label => `<span class="palette-band"><span>${label}</span></span>`).join('') : '';
-  const homeBody = `<section class="hero" id="top"><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${heroHeading}</h1>
+  // Bold the opening intention labels (identidade / intenção / autonomia).
+  const introLabel = /^(Identidade|Intenção|Autonomia|Identity|Intention|Confidence and independence)(?=:)/;
+  const introParagraphs = lines(mark.hero + 2).map(line => `<p>${escape(line).replace(introLabel, '<strong>$1</strong>')}</p>`).join('');
+  const homeBody =`<section class="hero" id="top"><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${heroHeading}</h1>
     <div class="hero-divider" aria-hidden="true"></div>${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
     <div class="hero-image">${image(heroPortrait, altPortrait, true)}<span class="hero-caption">${heroCaption}</span></div></section>
     <div class="palette-ribbon" aria-hidden="true">${ribbon}</div>
-    ${en ? `<section class="home-introduction"><div data-reveal><h2>${escape(sourceLine(mark.hero + 1))}</h2>${paragraphs(lines(mark.hero + 2))}</div></section>`
-      : section(sourceLine(mark.hero + 1), paragraphs(lines(mark.hero + 2)), ' data-reveal')}
+    ${en ? `<section class="home-introduction"><div data-reveal><h2>${escape(sourceLine(mark.hero + 1))}</h2>${introParagraphs}</div></section>`
+      : section(sourceLine(mark.hero + 1), introParagraphs, ' data-reveal')}
     <section id="services" class="tinted services-hub"><span id="servicos"></span><h2 data-reveal>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
     ${en ? '' : (() => {
       const [name, descriptor, cta] = lines(133);

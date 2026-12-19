@@ -136,7 +136,7 @@ main:has(> .hero) { padding-top: 0; }
 }
 .hero-copy {
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-  padding: 7rem clamp(2rem, 5.56vw, 5rem) 5.5rem; gap: 1.1rem;
+  padding: calc(var(--header-height) + 1.25rem) clamp(2rem, 5.56vw, 5rem) 2rem; gap: .9rem;
 }
 .hero h1 {
   font-size: clamp(2.6rem, 4.8vw, 4.4rem); line-height: 1.08; font-weight: 400;
@@ -144,7 +144,7 @@ main:has(> .hero) { padding-top: 0; }
 }
 .hero h1 em { display: block; font-weight: 300; }
 .hero-copy p { margin: 0; max-width: 48ch; }
-.hero-copy p:not(.eyebrow) { font-size: 1.05rem; }
+.hero-copy p:not(.eyebrow) { font-size: 1.2rem; line-height: 1.5; }
 .hero-divider { width: 56px; height: 2px; background: var(--gold); }
 .hero-image { position: relative; overflow: hidden; width: 100%; min-height: 100%; aspect-ratio: 1068 / 1600; }
 .hero-image img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: var(--hero-position); }
@@ -195,7 +195,7 @@ main:has(> .hero) { padding-top: 0; }
   }
   .hero-copy .eyebrow { display: none; }
   .hero h1 { font-size: clamp(2.7rem, 11.5vw, 3.6rem); }
-  .hero-copy p:not(.eyebrow) { font-size: 1rem; line-height: 1.45; }
+  .hero-copy p:not(.eyebrow) { font-size: 1.12rem; line-height: 1.45; }
   .hero .actions { align-self: stretch; margin: .4rem 0 0; gap: .7rem; }
   .hero .actions a {
     flex: 1 1 8rem; padding: .6rem; min-height: 3.56rem;
