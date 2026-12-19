@@ -107,7 +107,7 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
   const consent = `<aside id="consent" aria-labelledby="consent-heading" hidden><h2 id="consent-heading">${labels[6]}</h2>
     ${paragraphs([cookieCopy])}${link(urls[12], legalNames[3])}
     <div class="actions">${cookieLabels.map((label, i) => `<button type="button" data-consent="${['granted', 'denied', 'customise'][i]}">${label}</button>`).join('')}</div>
-    <form id="consent-options" hidden><label><input type="checkbox" name="analytics"> Analytics</label> ${button(en ? 'Save choices' : 'Salvar escolhas')}</form></aside>`;
+    <form id="consent-options" hidden><label><input type="checkbox" name="analytics"> ${en ? 'Analytical cookies' : 'Cookies analíticos'}</label> ${button(en ? 'Save choices' : 'Salvar escolhas')}</form></aside>`;
   const status = '<div class="simulation-status" role="status"></div>';
   const baseline = fs.readFileSync(path.join(root, en ? 'en.html' : 'index.html'), 'utf8');
   const font = baseline.match(/<link href="https:\/\/fonts\.googleapis\.com[^\n]+/)[0];
@@ -134,8 +134,10 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     const esfCard = index === 5;
     const legacyId = index === 1 ? (en ? ' id="personal-styling"' : ' id="rediscover"') : en && index === 2 ? ' id="colour-analysis"' : '';
     const href = esfCard ? '/ESF' : urls[index + 2];
-    const flag = esfCard ? `<span class="service-flag">${en ? 'Signature programme' : 'Programa autoral'}</span>` : '';
-    return `<li${legacyId}${esfCard ? ' class="esf-featured"' : ''}><a href="${href}" data-reveal><div class="service-label">${flag}<span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></div></a></li>`;
+    const flag = esfCard ? `<span class="service-flag">${en ? 'Signature programme' : 'Programa Autoral'}</span>` : '';
+    const nameBreak = name.lastIndexOf(' ') + 1;
+    const nameLabel = escape(name.slice(0, nameBreak)) + `<span class="service-arrow">${escape(name.slice(nameBreak))} <span aria-hidden="true">→</span></span>`;
+    return `<li${legacyId}${esfCard ? ' class="esf-featured"' : ''}><a href="${href}" data-reveal><div class="service-label">${flag}<span class="service-need">${escape(need)}</span><strong>${nameLabel}</strong></div></a></li>`;
   }).join('');
   const accordions = (blocks, answers = {}) => {
     const entries = [];
@@ -144,7 +146,21 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     }
     return entries.join('');
   };
-  const closing = level => `<h${level}${level === 2 ? ' data-reveal' : ''}>${escape(closeTitle)}</h${level}><div class="actions" data-reveal>${link(home + '#services', explore, 'cta')}${enquiry(contact)}</div>`;
+  // "Vamos conversar" closing (EN copy is a draft translation — flag for review).
+  const closeHeading = en ? "LET'S TALK" : 'VAMOS CONVERSAR';
+  const closeLead = en ? 'Every transformation begins with a conversation.' : 'Toda transformação começa com uma conversa.';
+  const closeBody = en
+    ? 'Not sure which experience is right for you, or would you like to know more about my services? Get in touch with me.'
+    : 'Tem dúvidas sobre qual experiência é ideal para você ou gostaria de saber mais sobre meus serviços? Entre em contato comigo.';
+  const closeLocal = en ? 'International online • Chesterfield, United Kingdom' : 'Atendimento online internacional • Chesterfield, Reino Unido';
+  const whatsLabel = en ? "LET'S TALK ON WHATSAPP" : 'CONVERSAR PELO WHATSAPP';
+  const emailLabel = en ? 'Send an email' : 'Enviar um e-mail';
+  const closing = level => `<div class="closing-inner" data-reveal>
+    <h${level}>${escape(closeHeading)}</h${level}>
+    <p class="close-lead">${escape(closeLead)}</p>
+    <p class="close-body">${escape(closeBody)}</p>
+    <p class="close-local">${escape(closeLocal)}</p>
+    <div class="actions close-actions">${action('contact_click', whatsLabel, whatsapp)}<a class="cta secondary" href="mailto:bymayatoledo@gmail.com">${escape(emailLabel)}</a></div></div>`;
   const highlightPortrait = `<div class="offer-portrait" data-reveal>${image('mayara-en-34.jpg', altPortrait)}</div>`;
   const contactPortrait = `<div class="offer-portrait" data-reveal>${image('mayara-en-43.jpg', 'Mayara Toledo with colour palette fan')}</div>`;
   const faq = range(mark.faq[0] + 1, mark.faq[1]);
@@ -245,8 +261,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
       return `<section class="tinted esf-summary home-highlight"><div data-reveal><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('/ESF', splitCta(cta)[0].split(' → ')[0], 'cta')}</div>${highlightPortrait}</section>`;
     })()}
     <section class="results-band home-testimonials" id="${en ? 'testimonials' : 'depoimentos'}"><div class="results-heading"><div data-reveal><p class="eyebrow">${testimonialLabel}</p><h2>${testimonialHeading}</h2></div></div><div class="quotes">${testimonials}</div></section>
-    <section class="closing${en ? ' home-highlight' : ''}" id="${en ? 'contact' : 'agendamento'}">${en
-      ? `<div>${closing(2)}</div>${contactPortrait}` : closing(2)}</section>`;
+    <section class="closing" id="${en ? 'contact' : 'agendamento'}">${closing(2)}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;
@@ -256,12 +271,15 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   const [closingTitle, closingCopy] = history.slice(-2);
   const closingLines = closingCopy.split('\n');
   const [find, talk] = splitCta(closingLines.pop());
+  // Pull the training sentence into its own highlighted block.
+  const training = /^(Minha formação inclui |My training includes )/.test(closingLines[0]) ? closingLines.shift() : '';
+  const trainingBlock = training ? `<section class="about-training" data-reveal><h2>${en ? 'Professional training' : 'Formação profissional'}</h2>${paragraphs([training])}</section>` : '';
   const storyClosing = section(closingTitle, paragraphs(closingLines) + `<div class="actions">${link(home + '#services', find, 'cta')}${enquiry(talk)}</div>`, ' class="story-closing" data-reveal');
   pages.push(page(1, aboutTitle, aboutDescription, `<section class="split intro about-intro"><div class="about-portrait">${image(portrait, altPortrait, true)}</div><div class="about-copy" data-reveal><p class="eyebrow">${escape(sourceLine(mark.about))}</p><h1>${escape(aboutHeadline)}</h1>${paragraphs(en ? [aboutIntro] : [aboutIntro, bioIntro])}</div></section>
-    <div class="about-history"><ol class="about-timeline" role="list">${chapters}</ol></div>${storyClosing}`));
+    <div class="about-history"><ol class="about-timeline" role="list">${chapters}</ol></div>${trainingBlock}${storyClosing}`));
   mark.services.forEach((start, index) => {
     const offer = renderOffer(start, (mark.services[index + 1] || (en ? 111 : 112)) - 1, 1, serviceSlots[index]);
-    const images = [null, 'mayara-en-34.jpg', null, null, 'mayara-en-44.jpg'];
+    const images = [null, en ? null : 'mayara-en-34.jpg', null, null, 'mayara-en-44.jpg'];
     const visual = images[index] ? `<div class="offer-portrait" data-reveal">${image(images[index], index === 4
       ? (en ? 'Mayara Toledo holding colour analysis drapes' : 'Mayara Toledo com tecidos de análise de coloração')
       : altPortrait, true)}</div>` : '';

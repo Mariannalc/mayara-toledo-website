@@ -71,7 +71,7 @@ footer button, #consent button:not(.cta) { background: transparent; border: 1px 
   inset: auto 1rem 1rem auto;
   z-index: 13;
   width: min(34rem, calc(100% - 2rem));
-  max-height: 42dvh;
+  max-height: min(88dvh, 40rem);
   overflow: auto;
   overscroll-behavior: contain;
   scroll-padding: .65rem;
@@ -102,7 +102,7 @@ body:has(#consent:not([hidden])) [data-consent-focus-label]:focus-visible .servi
     scroll-padding: .65rem;
   }
 }
-#consent h2 { font-size: 2rem; }
+#consent h2 { font-size: 1.4rem; margin-block: 0 .5rem; }
 .simulation-status:not(:empty) { position: fixed; z-index: 12; inset: auto 1rem 1rem; margin-inline: auto; width: fit-content; max-width: calc(100% - 2rem); background: var(--ink); color: white; padding: .6rem 1rem; }
 dialog { background: var(--cream); color: var(--ink); border: 1px solid var(--gold); padding: 1.5rem; width: min(35rem, 94vw); max-height: 90vh; }
 dialog::backdrop { background: #1a0f0daa; }
@@ -193,12 +193,14 @@ main:has(> .hero) { padding-top: 0; }
     padding: calc(var(--header-height) + 1.25rem) 1.4rem clamp(2.8rem, 10.7dvh, 5.66rem);
     background: linear-gradient(to top, #1a0f0dec 0%, #1a0f0dd9 30%, #1a0f0d75 66%, transparent 86%);
   }
-  .hero-copy .eyebrow { display: none; }
+  .hero-copy .eyebrow { display: block; color: var(--gold); }
+  .hero-divider { display: none; }
   .hero h1 { font-size: clamp(2.7rem, 11.5vw, 3.6rem); }
+  .hero-image img { object-position: 50% 22%; }
   .hero-copy p:not(.eyebrow) { font-size: 1.12rem; line-height: 1.45; }
   .hero .actions { align-self: stretch; margin: .4rem 0 0; gap: .7rem; }
   .hero .actions a {
-    flex: 1 1 8rem; padding: .6rem; min-height: 3.56rem;
+    flex: 1 1 0; padding: .6rem; min-height: 3.56rem; text-align: center; justify-content: center;
   }
   .hero .secondary, .hero :focus-visible { color: var(--cream); border-color: var(--gold); outline-color: var(--gold); }
 }
@@ -239,19 +241,21 @@ main:has(> .hero) { padding-top: 0; }
   .footer-base { text-align: start; }
 }
 
-.about-intro h1 { font-size: clamp(2.1rem, 4.34vw, 4.2rem); }
+.about-intro h1 { font-size: calc(clamp(2.1rem, 4.34vw, 4.2rem) * .85); max-width: 20ch; }
+.about-timeline h2 { font-size: calc(clamp(2.2rem, 4vw, 4rem) * .85); }
+.about-timeline p { font-size: 1.2rem; }
 .about-history { padding-inline: max(clamp(1.25rem, 6vw, 6rem), (100vw - 74rem) / 2); }
 .about-timeline { list-style: none; margin: 0; padding: 0 0 0 1rem; }
 .about-timeline li {
   position: relative; padding-inline-start: clamp(1.75rem, 5vw, 4rem);
 }
-.about-timeline li + li { padding-block-start: clamp(2.5rem, 6vw, 5rem); }
+.about-timeline li + li { padding-block-start: clamp(1.8rem, 4vw, 3.4rem); }
 .about-timeline li:not(:last-child)::before,
 .about-timeline li + li::after {
   content: ''; position: absolute; inset-inline-start: 0; width: 1px; background: var(--gold);
 }
 .about-timeline li:not(:last-child)::before { inset-block: 2rem 0; }
-.about-timeline li + li::after { inset-block: 0 auto; height: clamp(2.5rem, 6vw, 5rem); }
+.about-timeline li + li::after { inset-block: 0 auto; height: clamp(1.8rem, 4vw, 3.4rem); }
 .timeline-index {
   display: grid; place-items: center; position: absolute; inset-inline-start: -1rem;
   width: 2rem; height: 2rem; border: 1px solid var(--gold-text); border-radius: 50%;
@@ -296,8 +300,11 @@ main:has(> .hero) { padding-top: 0; }
   border-radius: 999px 999px 0 0;
   pointer-events: none;
 }
-.about-copy p:not(.eyebrow) { max-width: 58ch; line-height: 1.75; }
-.about-history { padding-block: clamp(3rem, 7vw, 6rem); }
+.about-copy p:not(.eyebrow) { max-width: 62ch; line-height: 1.7; font-size: 1.2rem; }
+.about-history { padding-block: clamp(2.2rem, 5vw, 4.2rem); }
+.about-training { background: var(--cream); border: 1px solid var(--gold); border-left: 3px solid var(--wine); padding: clamp(1.25rem, 4vw, 2rem); margin: clamp(1.5rem, 4vw, 2.5rem) auto 0; max-width: 72rem; }
+.about-training h2 { font-size: calc(clamp(2.2rem, 4vw, 4rem) * .62); color: var(--wine); margin-block-end: .3rem; }
+.about-training p { font-size: 1.1rem; margin: 0; max-width: 70ch; }
 .story-closing { background: var(--sand); border-block-start: 1px solid var(--gold); }
 .services-hub { background: var(--sand); }
 .service-list { counter-reset: service-number; }
@@ -311,10 +318,8 @@ main:has(> .hero) { padding-top: 0; }
   color: var(--gold-text);
   font: italic 500 1.75rem/1.2 var(--serif);
 }
-[data-palette=pt] .service-list a { padding: 1.4rem; background: var(--cream); border-block-start: 1px solid var(--gold); }
-[data-palette=pt] .service-list { gap: 1rem; }
-[data-palette=en] .service-list { display: block; }
-[data-palette=en] .service-list a { padding-block: clamp(1.25rem, 3vw, 3rem); }
+.service-list a { padding: 1.4rem; background: var(--cream); border-block-start: 1px solid var(--gold); }
+.service-list { gap: 1rem; }
 /* ESF service card: light wine highlight (palette only) + "Programa autoral" flag */
 [data-palette=pt] .esf-featured a { background: color-mix(in srgb, var(--wine) 8%, var(--cream)); border-block-start: 2px solid var(--wine); }
 .esf-featured strong { color: var(--wine); }
@@ -544,4 +549,27 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
 @keyframes palette-label {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
+}
+
+/* ===== Tasks A–F ===== */
+/* D) "Vamos conversar" closing */
+.closing-inner { max-width: 48rem; margin-inline: auto; display: grid; gap: .75rem; justify-items: center; text-align: center; }
+.close-lead { font: 500 clamp(1.2rem, 2.2vw, 1.65rem)/1.3 var(--serif); margin: 0; }
+.close-body { max-width: 48ch; margin: 0; }
+.close-local { margin: .2rem 0 .4rem; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.close-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; width: min(34rem, 100%); margin-inline: auto; }
+.close-actions .cta { width: 100%; justify-content: center; text-align: center; }
+.closing .close-actions .cta:not(.secondary) { background: var(--cream); color: var(--wine); border-color: var(--cream); }
+.closing .close-actions .cta.secondary { background: transparent; color: var(--cream); border: 1px solid var(--cream); }
+
+/* A) Service/offer pages fit the first fold (~one screen) */
+.intro.offer { min-height: calc(100dvh - var(--header-height)); display: grid; align-content: center; padding-block: clamp(1.25rem, 3vw, 2.5rem); }
+
+/* F3) keep the service-card arrow next to the last word */
+.service-arrow { white-space: nowrap; }
+
+@media (max-width: 900px) {
+  /* F3) tighter service cards on mobile to reduce scrolling */
+  .service-list a { padding: 1rem 1.1rem; }
+  .service-list { gap: .7rem; }
 }
