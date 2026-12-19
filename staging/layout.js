@@ -243,8 +243,11 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     ['Desde o nosso primeiro encontro, já mudei a forma como escolho o que comprar e o que vestir. Hoje consigo enxergar com mais clareza o que funciona para mim e me sinto mais feliz e confortável com as minhas escolhas para diferentes ocasiões, sem deixar de transmitir a imagem que desejo.', 'T.C.'],
     ['Que diferença faz ter um guarda-roupa depois de um bom desapego! Sinceramente, só por você ter me feito fazer essa limpa no guarda-roupa, o curso já valeu o investimento. E ainda estou aprendendo tantas outras coisas com você!', 'M.M.'],
   ];
+  // EN keeps the real EN quotes but signs with the same initials as PT
+  // (the source only had a generic participant label, and the quotes match 1:1).
+  const testimonialInitials = ptTestimonials.map(([, cite]) => cite);
   const testimonials = (en
-    ? Array.from(baseline.matchAll(/<blockquote>([^<]+)<\/blockquote>\s*<cite>([^<]+)<\/cite>/g), ([, quote, cite]) => `<figure data-reveal><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`)
+    ? Array.from(baseline.matchAll(/<blockquote>([^<]+)<\/blockquote>\s*<cite>[^<]*<\/cite>/g), ([, quote], i) => `<figure data-reveal><blockquote>${quote}</blockquote><figcaption>${escape(testimonialInitials[i] || '')}</figcaption></figure>`)
     : ptTestimonials.map(([quote, cite]) => `<figure data-reveal><blockquote>${escape(quote)}</blockquote><figcaption>${escape(cite)}</figcaption></figure>`)
   ).join('');
   const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
@@ -297,7 +300,12 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     <section class="closing">${closing(2)}</section>`));
   pages.push(page(8, labels[4] + ' | Mayara Toledo', closeTitle, `<section class="intro contact-panel"><div class="contact-inner" data-reveal><div>${closing(1)}</div>${contactPortrait}</div></section>`));
   mark.legal.forEach(([start, end], index) => {
-    const [title, ...body] = range(start, end);
+    const [title, ...rawBody] = range(start, end);
+    // Standardize the address placeholder (no residential address is ever shown).
+    const body = rawBody.map(paragraph => paragraph
+      .replace('[endereço de contato e e-mail]', '[endereço a definir e e-mail]')
+      .replace('[endereço de contato]', '[endereço a definir]')
+      .replace('[contact address]', '[address to be defined]'));
     const digital = index === 1 ? `<h2>${escape(sourceLine(mark.digital))}</h2>${paragraphs([sourceLine(mark.digital + 1)])}` : '';
     // These text-only pages need an in-content stop after the skip link.
     pages.push(page(index + 9, title + ' | Mayara Toledo', title, `<section class="intro legal"><h1 tabindex="0">${escape(title)}</h1>

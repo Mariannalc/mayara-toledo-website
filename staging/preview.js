@@ -9,7 +9,7 @@
     'quem-sou': '/sobre-mim',
     depoimentos: '/depoimentos',
     resultados: '/depoimentos#resultados',
-    mentoria: '/#elegancia-sem-frescura',
+    mentoria: '/ESF',
   };
   const homePaths = english ? ['/en', '/en.html'] : ['/', '/index.html'];
   if (homePaths.includes(location.pathname)) {
@@ -50,16 +50,6 @@
   }
   const serviceView = document.querySelector('main[data-service]');
   if (serviceView) track('service_view', { service: serviceView.dataset.service });
-  const esf = document.querySelector('#elegancia-sem-frescura');
-  if (esf) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || choice !== 'granted') return;
-      track('service_view', { service: 'esf' });
-      observer.disconnect();
-    });
-    observer.observe(esf);
-  }
-
   document.documentElement.classList.add('has-preview-js');
   const header = document.querySelector('.top');
   const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 60);

@@ -161,6 +161,9 @@ main:has(> .hero) { padding-top: 0; }
 .hero .secondary {
   border: 1px solid currentColor; padding: .7rem 1.1rem; text-decoration: none;
 }
+/* (2) hero CTAs: equal width and height at every breakpoint */
+.hero .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; align-items: stretch; width: min(28rem, 100%); }
+.hero .actions a { width: 100%; }
 .service-list { gap: 0 2rem; }
 .service-list a {
   background: transparent; border-color: var(--line); padding: 1.2rem 0;
@@ -181,11 +184,12 @@ main:has(> .hero) { padding-top: 0; }
   }
   nav.open { display: flex; max-height: calc(100dvh - 5rem); overflow-y: auto; }
   nav a { border-bottom: 1px solid var(--line); }
-  /* Stacked hero: photo on top (face visible), copy below on cream — text never crosses the face. */
-  .hero { display: flex; flex-direction: column; position: relative; min-height: 100dvh; }
-  .hero-image { position: relative; inset: auto; height: 42dvh; min-height: 0; flex: none; }
+  /* (1) Stacked hero: photo FIRST (top, face visible), copy below on cream; whole hero sits below the fixed header. */
+  main:has(> .hero) { padding-top: var(--header-height); }
+  .hero { display: flex; flex-direction: column; position: relative; min-height: calc(100dvh - var(--header-height)); }
+  .hero-image { order: -1; position: relative; inset: auto; height: 40dvh; min-height: 0; flex: none; }
   .hero-image::after, .hero-caption { display: none; }
-  .hero-image img { object-position: 50% 16%; }
+  .hero-image img { object-position: 50% 18%; }
   .hero-copy {
     position: relative; z-index: 1; flex: 1 1 auto; min-height: 0;
     justify-content: center; color: var(--ink); background: var(--cream);
@@ -194,15 +198,13 @@ main:has(> .hero) { padding-top: 0; }
   .hero-copy .eyebrow { display: block; color: var(--gold-text); }
   .hero h1 { font-size: clamp(2.1rem, 8.4vw, 3rem); }
   .hero-copy p:not(.eyebrow) { font-size: 1.02rem; line-height: 1.4; max-width: none; }
-  .hero .actions { align-self: stretch; margin: .55rem 0 0; gap: .7rem; display: flex; }
-  .hero .actions a {
-    flex: 1 1 0; padding: .7rem; min-height: 3.2rem; box-sizing: border-box;
-    display: inline-flex; align-items: center; justify-content: center; text-align: center;
-  }
+  .hero .actions { margin: .55rem 0 0; width: 100%; }
+  .hero .actions a { min-height: 3.2rem; padding: .7rem; }
   .hero .secondary { color: var(--wine); border: 1px solid var(--wine); }
   .hero :focus-visible { outline-color: var(--gold-text); }
-  /* (8) keep the cookie banner clear of the hero CTAs on mobile */
-  #consent { inset: calc(var(--header-height) + .5rem) .75rem auto .75rem; width: auto; max-height: min(70dvh, 26rem); }
+  /* (3) when the cookie banner is open on the home, reserve space so it never covers the hero/CTAs */
+  body:has(main > .hero) #consent { inset: calc(var(--header-height) + .5rem) .6rem auto .6rem; width: auto; max-height: min(78dvh, 15rem); }
+  body:has(main > .hero):has(#consent:not([hidden])) main { padding-top: calc(var(--header-height) + 15rem); }
 }
 
 .editorial-footer {
