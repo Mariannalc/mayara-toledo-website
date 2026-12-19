@@ -1,0 +1,15 @@
+.skip-link {
+  position: fixed;
+  inset: .5rem auto auto .5rem;
+  z-index: 20;
+  max-inline-size: calc(100% - 1rem);
+  padding: .65em 1em;
+  background: var(--wine);
+  color: var(--cream);
+  overflow-wrap: anywhere;
+  clip-path: inset(50%);
+}
+
+.skip-link:focus {
+  clip-path: none;
+}
