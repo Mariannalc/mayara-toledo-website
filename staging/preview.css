@@ -103,6 +103,7 @@ body:has(#consent:not([hidden])) [data-consent-focus-label]:focus-visible .servi
   }
 }
 #consent h2 { font-size: 1.4rem; margin-block: 0 .5rem; }
+.consent-short { display: none; }
 .simulation-status:not(:empty) { position: fixed; z-index: 12; inset: auto 1rem 1rem; margin-inline: auto; width: fit-content; max-width: calc(100% - 2rem); background: var(--ink); color: white; padding: .6rem 1rem; }
 dialog { background: var(--cream); color: var(--ink); border: 1px solid var(--gold); padding: 1.5rem; width: min(35rem, 94vw); max-height: 90vh; }
 dialog::backdrop { background: #1a0f0daa; }
@@ -189,11 +190,13 @@ main:has(> .hero) { padding-top: 0; }
   .hero { display: flex; flex-direction: column; position: relative; min-height: calc(100dvh - var(--header-height)); }
   .hero-image { order: -1; position: relative; inset: auto; height: 40dvh; min-height: 0; flex: none; }
   .hero-image::after, .hero-caption { display: none; }
-  .hero-image img { object-position: 50% 18%; }
+  /* (A1) frame the head with a little headroom (per-locale focal point, EN=top) */
+  .hero-image img { object-position: var(--hero-position); }
+  /* (A2) text starts just below the photo — kills the large centred gap */
   .hero-copy {
     position: relative; z-index: 1; flex: 1 1 auto; min-height: 0;
-    justify-content: center; color: var(--ink); background: var(--cream);
-    padding: 1.3rem 1.4rem 1.6rem; gap: .55rem;
+    justify-content: flex-start; color: var(--ink); background: var(--cream);
+    padding: .6rem 1.4rem 1.6rem; gap: .55rem;
   }
   .hero-copy .eyebrow { display: block; color: var(--gold-text); }
   .hero h1 { font-size: clamp(2.1rem, 8.4vw, 3rem); }
@@ -202,9 +205,18 @@ main:has(> .hero) { padding-top: 0; }
   .hero .actions a { min-height: 3.2rem; padding: .7rem; }
   .hero .secondary { color: var(--wine); border: 1px solid var(--wine); }
   .hero :focus-visible { outline-color: var(--gold-text); }
-  /* (3) when the cookie banner is open on the home, reserve space so it never covers the hero/CTAs */
-  body:has(main > .hero) #consent { inset: calc(var(--header-height) + .5rem) .6rem auto .6rem; width: auto; max-height: min(78dvh, 15rem); }
-  body:has(main > .hero):has(#consent:not([hidden])) main { padding-top: calc(var(--header-height) + 15rem); }
+  /* (C4) compact cookie banner on mobile: short copy, tight paddings, action buttons always visible without scroll */
+  #consent { padding: .7rem .8rem; max-height: min(92dvh, 14rem); }
+  #consent h2 { font-size: 1.1rem; margin-block: 0 .3rem; }
+  #consent .consent-full { display: none; }
+  #consent .consent-short { display: block; margin: 0 0 .4rem; font-size: .9rem; line-height: 1.35; }
+  #consent > a { font-size: .85rem; }
+  #consent .actions { margin-block: .5rem 0; gap: .4rem .5rem; }
+  #consent .actions button { padding: .4rem .55rem; font-size: .8rem; }
+  #consent #consent-options { margin-block-start: .4rem; }
+  /* (3) on the home, keep the banner off the hero CTAs: pin top + reserve layout space while open */
+  body:has(main > .hero) #consent { inset: calc(var(--header-height) + .5rem) .6rem auto .6rem; width: auto; }
+  body:has(main > .hero):has(#consent:not([hidden])) main { padding-top: calc(var(--header-height) + 14rem); }
 }
 
 .editorial-footer {
@@ -561,8 +573,8 @@ body:has(.home-en) > .top { flex-wrap: wrap; }
 .close-lead { font: 500 clamp(1.2rem, 2.2vw, 1.65rem)/1.3 var(--serif); margin: 0; }
 .close-body { max-width: 48ch; margin: 0; }
 .close-local { margin: .2rem 0 .4rem; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
-.close-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; width: min(34rem, 100%); margin-inline: auto; }
-.close-actions .cta { width: 100%; justify-content: center; text-align: center; }
+.close-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; width: min(34rem, 100%); margin-inline: auto; align-items: stretch; }
+.close-actions .cta { width: 100%; height: 100%; justify-content: center; text-align: center; }
 .closing .close-actions .cta { background: var(--cream); color: var(--wine); border-color: var(--cream); }
 
 /* A) Service/offer pages fit the first fold (~one screen) */

@@ -72,6 +72,9 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
     `<a href="${href}"${href === urls[index] ? ' aria-current="page"' : ''}>${menuLabels[i]}</a>`
   ).join('');
   const cookieCopy = lines(mark.cookies)[0];
+  const cookieShort = en
+    ? 'We use essential cookies and, with your consent, analytics to improve the site.'
+    : 'Usamos cookies essenciais e, com sua autorização, analíticos para melhorar o site.';
   const cookieLabels = en ? ['Accept optional', 'Reject optional', 'Customise'] : ['Aceitar opcionais', 'Rejeitar opcionais', 'Personalizar'];
   const currency = en ? 'Select currency' : 'Escolha a moeda';
   const proceed = en ? 'Continue to booking' : 'Continuar';
@@ -105,7 +108,7 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
     </div>
   </footer>`;
   const consent = `<aside id="consent" aria-labelledby="consent-heading" hidden><h2 id="consent-heading">${labels[6]}</h2>
-    ${paragraphs([cookieCopy])}${link(urls[12], legalNames[3])}
+    <p class="consent-full">${escape(cookieCopy)}</p><p class="consent-short">${escape(cookieShort)}</p>${link(urls[12], legalNames[3])}
     <div class="actions">${cookieLabels.map((label, i) => `<button type="button" data-consent="${['granted', 'denied', 'customise'][i]}">${label}</button>`).join('')}</div>
     <form id="consent-options" hidden><label><input type="checkbox" name="analytics"> ${en ? 'Analytical cookies' : 'Cookies analíticos'}</label> ${button(en ? 'Save choices' : 'Salvar escolhas')}</form></aside>`;
   const status = '<div class="simulation-status" role="status"></div>';
