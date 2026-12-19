@@ -315,6 +315,15 @@ main:has(> .hero) { padding-top: 0; }
 [data-palette=pt] .service-list { gap: 1rem; }
 [data-palette=en] .service-list { display: block; }
 [data-palette=en] .service-list a { padding-block: clamp(1.25rem, 3vw, 3rem); }
+/* ESF service card: light wine highlight (palette only) + "Programa autoral" flag */
+[data-palette=pt] .esf-featured a { background: color-mix(in srgb, var(--wine) 8%, var(--cream)); border-block-start: 2px solid var(--wine); }
+.esf-featured strong { color: var(--wine); }
+.service-flag { width: fit-content; font: 600 .66rem/1 'Jost', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-text); }
+/* Dedicated /ESF page */
+.esf-page .esf-impact { font: 500 clamp(1.2rem, 2.2vw, 1.6rem)/1.3 var(--serif); color: var(--wine); margin-block: .2rem 1rem; }
+.esf-topics { margin: 1.2rem 0; padding-inline-start: 1.1rem; display: grid; gap: .5rem; }
+.esf-topics li { line-height: 1.4; }
+.esf-note { color: var(--gold-text); font-style: italic; }
 .service-list a:has(.service-portrait) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
   gap: clamp(1rem, 4vw, 4rem);

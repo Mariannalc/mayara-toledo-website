@@ -27,8 +27,8 @@ const esfWaitlist = 'https://docs.google.com/forms/d/e/1FAIpQLScDWMlh1IiJY1N4zyl
 const esfCheckout = 'https://go.hotmart.com/Q108215144O?dp=1';
 
 const addresses = {
-  pt: ['/', '/sobre-mim', '/looks-com-intencao', '/redescubra-seu-guarda-roupa', '/capsula-com-intencao', '/ocasiao-com-intencao', '/identidade-com-intencao', '/depoimentos', '/contato', '/privacidade', '/termos', '/cancelamento-e-reembolso', '/cookies', '/perguntas-frequentes'],
-  en: ['/en', '/en/about', '/en/looks-with-intention', '/en/rediscover-your-wardrobe', '/en/wardrobe-capsule-with-intention', '/en/special-occasion-styling', '/en/identity-with-intention', '/en/testimonials', '/en/contact', '/en/privacy', '/en/terms', '/en/cancellation-and-refunds', '/en/cookies', '/en/faq'],
+  pt: ['/', '/sobre-mim', '/looks-com-intencao', '/redescubra-seu-guarda-roupa', '/capsula-com-intencao', '/ocasiao-com-intencao', '/identidade-com-intencao', '/depoimentos', '/contato', '/privacidade', '/termos', '/cancelamento-e-reembolso', '/cookies', '/perguntas-frequentes', '/ESF'],
+  en: ['/en', '/en/about', '/en/looks-with-intention', '/en/rediscover-your-wardrobe', '/en/wardrobe-capsule-with-intention', '/en/special-occasion-styling', '/en/identity-with-intention', '/en/testimonials', '/en/contact', '/en/privacy', '/en/terms', '/en/cancellation-and-refunds', '/en/cookies', '/en/faq', '/en'],
 };
 const markers = {
   pt: { hero: 15, about: 22, services: [33, 46, 61, 80, 95], esf: 112, close: 135, faq: [136, 152], seo: 183, legal: [[195, 205], [206, 216], [217, 223], [227, 228]], cookies: 230, checkout: 238, digital: 225, waitlist: 241 },
@@ -95,7 +95,7 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
       ${footerGroup('Explore', [link(urls[1], labels[1]), link(home + '#services', labels[2]), link(urls[7], labels[3]), link(urls[13], 'FAQ'), link(urls[8], labels[4])])}
       ${footerGroup(en ? 'Experiences' : 'Experiências', [
         ...serviceNames.map((name, i) => link(urls[i + 2], name)),
-        ...(en ? [] : [link('/#elegancia-sem-frescura', sourceLine(mark.esf))]),
+        ...(en ? [] : [link('/ESF', sourceLine(mark.esf))]),
       ])}
     </div>
     <div class="footer-base">
@@ -131,8 +131,11 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   const seo = line => sourceLine(line).split(/\n/i).map(text => text.replace(/^(title|meta): /i, ''));
   const serviceCards = lines(mark.hero + 4).map((entry, index) => {
     const [need, name] = entry.split(' → ');
+    const esfCard = index === 5;
     const legacyId = index === 1 ? (en ? ' id="personal-styling"' : ' id="rediscover"') : en && index === 2 ? ' id="colour-analysis"' : '';
-    return `<li${legacyId}><a href="${index < 5 ? urls[index + 2] : '/#elegancia-sem-frescura'}" data-reveal><div class="service-label"><span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></div></a></li>`;
+    const href = esfCard ? '/ESF' : urls[index + 2];
+    const flag = esfCard ? `<span class="service-flag">${en ? 'Signature programme' : 'Programa autoral'}</span>` : '';
+    return `<li${legacyId}${esfCard ? ' class="esf-featured"' : ''}><a href="${href}" data-reveal><div class="service-label">${flag}<span>${escape(need)}</span><strong>${escape(name)} <span aria-hidden="true">→</span></strong></div></a></li>`;
   }).join('');
   const accordions = (blocks, answers = {}) => {
     const entries = [];
@@ -218,6 +221,18 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   // Bold the opening intention labels (identidade / intenção / autonomia).
   const introLabel = /^(Identidade|Intenção|Autonomia|Identity|Intention|Confidence and independence)(?=:)/;
   const introParagraphs = lines(mark.hero + 2).map(line => `<p>${escape(line).replace(introLabel, '<strong>$1</strong>')}</p>`).join('');
+  // Testimonials: approved PT quotes (exact initials); EN keeps the real ones from en.html.
+  const ptTestimonials = [
+    ['Com o curso, aprendi sobre os diferentes estilos e tecidos, o que observar na hora de comprar e como fazer escolhas mais conscientes. Mudou completamente a minha relação com o meu guarda-roupa e comigo mesma!', 'A.E.S.F'],
+    ['Desde o nosso primeiro encontro, já mudei a forma como escolho o que comprar e o que vestir. Hoje consigo enxergar com mais clareza o que funciona para mim e me sinto mais feliz e confortável com as minhas escolhas para diferentes ocasiões, sem deixar de transmitir a imagem que desejo.', 'T.C.'],
+    ['Que diferença faz ter um guarda-roupa depois de um bom desapego! Sinceramente, só por você ter me feito fazer essa limpa no guarda-roupa, o curso já valeu o investimento. E ainda estou aprendendo tantas outras coisas com você!', 'M.M.'],
+  ];
+  const testimonials = (en
+    ? Array.from(baseline.matchAll(/<blockquote>([^<]+)<\/blockquote>\s*<cite>([^<]+)<\/cite>/g), ([, quote, cite]) => `<figure data-reveal><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`)
+    : ptTestimonials.map(([quote, cite]) => `<figure data-reveal><blockquote>${escape(quote)}</blockquote><figcaption>${escape(cite)}</figcaption></figure>`)
+  ).join('');
+  const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
+  const testimonialLabel = en ? labels[3] : 'Resultados e Depoimentos';
   const homeBody =`<section class="hero" id="top"><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${heroHeading}</h1>
     <div class="hero-divider" aria-hidden="true"></div>${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
     <div class="hero-image">${image(heroPortrait, altPortrait, true)}<span class="hero-caption">${heroCaption}</span></div></section>
@@ -227,11 +242,11 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     <section id="services" class="tinted services-hub"><span id="servicos"></span><h2 data-reveal>${escape(sourceLine(mark.hero + 3))}</h2><ol class="service-list">${serviceCards}</ol></section>
     ${en ? '' : (() => {
       const [name, descriptor, cta] = lines(133);
-      return `<section class="tinted esf-summary home-highlight"><div data-reveal><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('#elegancia-sem-frescura', splitCta(cta)[0].split(' → ')[0], 'cta')}</div>${highlightPortrait}</section>
-        <section id="elegancia-sem-frescura" class="esf-offer" data-service="esf">${renderOffer(112, 129, 2, 'esf').html}</section>`;
+      return `<section class="tinted esf-summary home-highlight"><div data-reveal><h2>${escape(name)}</h2>${paragraphs([descriptor])}${link('/ESF', splitCta(cta)[0].split(' → ')[0], 'cta')}</div>${highlightPortrait}</section>`;
     })()}
+    <section class="results-band home-testimonials" id="${en ? 'testimonials' : 'depoimentos'}"><div class="results-heading"><div data-reveal><p class="eyebrow">${testimonialLabel}</p><h2>${testimonialHeading}</h2></div></div><div class="quotes">${testimonials}</div></section>
     <section class="closing${en ? ' home-highlight' : ''}" id="${en ? 'contact' : 'agendamento'}">${en
-      ? `<div>${closing(2)}</div>${contactPortrait}` : closing(2) + link(urls[8], labels[4], 'secondary')}</section>`;
+      ? `<div>${closing(2)}</div>${contactPortrait}` : closing(2)}</section>`;
   const pages = [page(0, homeTitle, homeDescription, homeBody)];
   const aboutContent = range(mark.about + 1, mark.services[0] - 1);
   const [aboutHeadline, aboutIntro, ...history] = aboutContent;
@@ -254,13 +269,6 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
       `<section class="intro offer ${index === 0 ? 'looks-intro' : visual ? 'split' : ''}"><div>${offer.html}</div>${visual}</section>
       <section class="related tinted" data-reveal><h2>${labels[2]}</h2><div class="actions">${serviceNames.map((name, i) => i === index ? '' : link(urls[i + 2], name, 'secondary')).join('')}</div></section>`, serviceSlots[index]));
   });
-  const testimonialPattern = en
-    ? /<blockquote>([^<]+)<\/blockquote>\s*<cite>([^<]+)<\/cite>/g
-    : /<p class="depo-quote">([^<]+)<\/p>\s*<span class="depo-author">([^<]+)<\/span>/g;
-  const testimonials = Array.from(baseline.matchAll(testimonialPattern),
-    ([, quote, cite]) => `<figure data-reveal><blockquote>${quote}</blockquote><figcaption>${cite}</figcaption></figure>`).join('');
-  const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
-  const testimonialLabel = en ? labels[3] : 'Resultados e Depoimentos';
   const benefits = en ? '' : `<ul class="benefits-list">${Array.from(baseline.matchAll(/<p class="result-col-text">([^<]+)<\/p>/g),
     ([, result]) => `<li><div data-reveal>${result}</div></li>`).join('')}</ul>`;
   const testimonialNote = en ? `<p>${baseline.match(/<p class="testi-note reveal">([^<]+)<\/p>/)[1]}</p>` : '';
@@ -278,6 +286,36 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
       ${paragraphs(body)}${digital}</section>`));
   });
   pages.push(page(13, faqTitle + ' | Mayara Toledo', faqTitle, `<section class="intro faq-panel"><div class="faq-inner"><h1>${escape(faqTitle)}</h1>${accordions(faq, faqAnswers)}</div></section>`));
+  if (!en) {
+    const [waitNotice, waitOptin] = sourceLine(mark.waitlist).split(' [ ] ');
+    const esfTopics = [
+      'Um guarda-roupa que faz sentido para você',
+      'Comprar melhor é saber reconhecer valor',
+      'Seu estilo, sua identidade',
+      'A elegância está nos detalhes',
+      'Você aprende no seu ritmo, mas não caminha sozinha',
+      'Para quem é o Elegância sem Frescura?',
+    ];
+    const esfBody = `<section class="intro offer esf-page"><div data-reveal>
+      <p class="eyebrow">Programa autoral</p>
+      <h1>Elegância sem Frescura</h1>
+      <p class="esf-impact">Vista-se de quem você é, não de quem esperam que você seja.</p>
+      ${paragraphs([
+        'Ter muitas roupas não significa ter facilidade para se vestir. O Elegância sem Frescura foi criado para ajudar você a olhar para o guarda-roupa com mais clareza e construir uma imagem que acompanhe sua vida.',
+        'Um programa prático em português, com mais de três horas de aulas gravadas, quatro módulos, exercícios e materiais em PDF, três encontros ao vivo em grupo e seis meses de acesso pela Hotmart. Conteúdo liberado progressivamente.',
+      ])}
+      <ul class="esf-topics">${esfTopics.map(topic => `<li>${escape(topic)}</li>`).join('')}</ul>
+      <p class="price">Investimento regular: R$ 697,00.</p>
+      <p class="esf-note">Inscrições somente durante lançamentos.</p>
+      <button type="button" class="cta" data-open="waitlist">ENTRAR NA LISTA DE ESPERA</button>
+      <dialog id="waitlist" aria-labelledby="waitlist-title"><form data-flow="esf" data-destination="${esfWaitlist}">
+        <button type="button" class="dialog-close" data-close aria-label="Fechar">×</button>
+        <h2 id="waitlist-title">Entrar na lista de espera</h2><p>${escape(waitNotice.replace(' [link de privacidade].', ''))} ${link(urls[9], legalNames[0])}.</p>
+        <label><input type="checkbox" required> ${escape(waitOptin.replace(/^\[ \] /, ''))}</label>
+        ${button('Entrar na lista de espera')}</form></dialog>
+    </div></section>`;
+    pages.push(page(14, 'Elegância sem Frescura | Mayara Toledo', 'Vista-se de quem você é, não de quem esperam que você seja.', esfBody, 'esf'));
+  }
   return pages;
 }
 
