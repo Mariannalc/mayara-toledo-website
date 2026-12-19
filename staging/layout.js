@@ -12,6 +12,8 @@ const section = (title, content, attributes = '') => `<section${attributes}><h2>
 const image = (file, alt, hero = false) => `<img src="/${encodeURIComponent(file)}" alt="${escape(alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
 const splitCta = line => line.replace(/^CTA: /, '').split(' | ').map(item => item.replace(/^(Secondary|Secundário): /, ''));
 const action = (event, label, destination = '') => `<button class="cta" type="button" data-action="${event}"${destination ? ` data-destination="${escape(destination)}"` : ''}>${escape(label)}</button>`;
+const prodBase = 'https://mayaratoledo.com';
+const shareImage = prodBase + '/mayara-en-34.jpg';
 const booking = 'https://cal.com/mayaratoledo/';
 const destinations = {
   ebook: ['https://go.hotmart.com/F108210257K?dp=1'],
@@ -35,7 +37,7 @@ const markers = {
   en: { hero: 14, about: 21, services: [32, 45, 60, 79, 94], close: 113, faq: [114, 128], seo: 153, legal: [[163, 173], [174, 184], [185, 191], [195, 196]], cookies: 198, checkout: 206, digital: 193 },
 };
 
-function renderLocale(locale, source, root, { esfOpen = false } = {}) {
+function renderLocale(locale, source, root, { esfOpen = false, noindex = true } = {}) {
   const en = locale === 'en';
   const mark = markers[locale];
   const urls = addresses[locale];
@@ -116,18 +118,46 @@ function renderLocale(locale, source, root, { esfOpen = false } = {}) {
   const font = baseline.match(/<link href="https:\/\/fonts\.googleapis\.com[^\n]+/)[0];
   const palette = en ? 'en' : 'pt';
   const slug = route => route === '/' ? 'index' : route.slice(1).replaceAll('/', '-');
+  const jsonld = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
   const page = (index, title, description, body, service = '') => {
     const route = urls[index];
     const alternate = other[index];
+    const self = prodBase + route;
+    // /ESF has no reciprocal EN counterpart, so it emits no EN alternate.
+    const counterpart = (alternate && route !== '/ESF') ? prodBase + alternate : '';
+    const ptHref = en ? (counterpart || self) : self;
+    const ogLocale = en ? 'en_GB' : 'pt_BR';
+    const ogLocaleAlt = en ? 'pt_BR' : 'en_GB';
+    const serviceLd = jsonld({
+      '@context': 'https://schema.org', '@type': 'ProfessionalService',
+      name: 'Mayara Toledo', description, url: self, image: shareImage,
+      areaServed: [{ '@type': 'Country', name: 'Brazil' }, { '@type': 'Country', name: 'United Kingdom' }],
+      sameAs: ['https://www.instagram.com/bymayaratoledo/'],
+      founder: { '@type': 'Person', name: 'Mayara Cristina de Oliveira Toledo' },
+    });
+    const productLd = service === 'ebook' ? jsonld({
+      '@context': 'https://schema.org', '@type': 'Product',
+      name: en ? 'Looks with Intention (e-book)' : 'Looks com Intenção (e-book)',
+      description, image: shareImage, brand: { '@type': 'Brand', name: 'Mayara Toledo' },
+      offers: { '@type': 'Offer', price: en ? '14.99' : '99.00', priceCurrency: en ? 'GBP' : 'BRL', availability: 'https://schema.org/InStock', url: self },
+    }) : '';
     return { route, file: slug(route) + '.html', html: `<!doctype html>
 <html lang="${lang}" data-palette="${palette}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<title>${escape(title)}</title><meta name="description" content="${escape(description)}">
-<link rel="alternate" hreflang="${lang}" href="${route}"><link rel="alternate" hreflang="${altLang}" href="${alternate}">
+${noindex ? '<meta name="robots" content="noindex, nofollow, noarchive">\n' : ''}<title>${escape(title)}</title><meta name="description" content="${escape(description)}">
+<link rel="canonical" href="${self}">
+<link rel="alternate" hreflang="${lang}" href="${self}">${counterpart ? `
+<link rel="alternate" hreflang="${altLang}" href="${counterpart}">` : ''}
+<link rel="alternate" hreflang="x-default" href="${ptHref}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Mayara Toledo">
+<meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}">
+<meta property="og:url" content="${self}"><meta property="og:locale" content="${ogLocale}"><meta property="og:locale:alternate" content="${ogLocaleAlt}">
+<meta property="og:image" content="${shareImage}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${shareImage}">
 <link rel="icon" href="/favicon.svg">
 ${font}
 <link rel="stylesheet" href="/preview.css"><link rel="stylesheet" href="/skip-link.css"><script src="/preview.js" defer></script>
+${serviceLd}${productLd}
 </head><body><a class="skip-link" href="#main-content">${en ? 'Skip to main content' : 'Pular para o conteúdo'}</a>
 ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class="home-en"' : ''}${service ? ` data-service="${service}"` : ''}>${body}</main>${footer}${consent}${status}</body></html>` };
   };
