@@ -250,7 +250,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
   const testimonialHeading = en ? 'What women say about working with me' : 'O que você vai levar dessa jornada';
   const testimonialLabel = en ? labels[3] : 'Resultados e Depoimentos';
   const homeBody =`<section class="hero" id="top"><div class="hero-copy"><p class="eyebrow">${escape(kicker)}</p><h1>${heroHeading}</h1>
-    <div class="hero-divider" aria-hidden="true"></div>${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
+    ${paragraphs(heroParagraphs)}<div class="actions">${link(home + '#services', heroCtas[0], 'cta')}${link(urls[1], heroCtas[1], 'secondary')}</div></div>
     <div class="hero-image">${image(heroPortrait, altPortrait, true)}<span class="hero-caption">${heroCaption}</span></div></section>
     <div class="palette-ribbon" aria-hidden="true">${ribbon}</div>
     ${en ? `<section class="home-introduction"><div data-reveal><h2>${escape(sourceLine(mark.hero + 1))}</h2>${introParagraphs}</div></section>`
@@ -279,7 +279,7 @@ ${nav(index)}<main id="main-content" tabindex="-1"${en && index === 0 ? ' class=
     <div class="about-history"><ol class="about-timeline" role="list">${chapters}</ol></div>${trainingBlock}${storyClosing}`));
   mark.services.forEach((start, index) => {
     const offer = renderOffer(start, (mark.services[index + 1] || (en ? 111 : 112)) - 1, 1, serviceSlots[index]);
-    const images = [null, en ? null : 'mayara-en-34.jpg', null, null, 'mayara-en-44.jpg'];
+    const images = [null, en ? null : 'mayara-en-34.jpg', null, null, en ? null : 'mayara-en-44.jpg'];
     const visual = images[index] ? `<div class="offer-portrait" data-reveal">${image(images[index], index === 4
       ? (en ? 'Mayara Toledo holding colour analysis drapes' : 'Mayara Toledo com tecidos de análise de coloração')
       : altPortrait, true)}</div>` : '';
